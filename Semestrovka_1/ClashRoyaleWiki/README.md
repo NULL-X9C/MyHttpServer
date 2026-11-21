@@ -1,4 +1,4 @@
-# Clash Royale Cards Wiki 
+ # Clash Royale Cards Wiki 
 
 Веб-приложение (библиотека карт Clash Royale с особыми формами Evolution/Hero и административной панелью), реализованное на собственном HTTP/MVC-фреймворке на C# (.NET 10) без использования ASP.NET Core, Entity Framework и CSS-фреймворков.
 
@@ -52,7 +52,7 @@ HttpListener -> ExceptionHandler (500) -> StaticFilesHandler (статика / 4
 ### 1. Первый запуск
 1. Клонируйте репозиторий и перейдите в папку проекта:
    ```bash
-   git clone [https://github.com/NULL-X9C/MyHttpServer.git](https://github.com/NULL-X9C/MyHttpServer.git)
+   git clone https://github.com/NULL-X9C/MyHttpServer.git
    cd MyHttpServer/Semestrovka_1/ClashRoyaleWiki
    ```
 2. Соберите и запустите контейнеры:
