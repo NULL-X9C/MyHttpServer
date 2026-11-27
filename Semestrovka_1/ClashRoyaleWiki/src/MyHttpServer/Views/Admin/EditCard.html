@@ -32,11 +32,13 @@
 
         <div class="alert alert--error alert--hidden" id="client-error-box"></div>
 
+        <!-- HTML-Форма №3: Создание / редактирование карты (SaveCardDto + Regex №2 для Slug + Quill.js) -->
         <form class="edit-form" id="save-card-form" action="/admin/cards/save" method="POST" novalidate>
             <input type="hidden" name="Id" value="${Card.Id}">
             <input type="hidden" id="image-base64-input" name="ImageBase64" value="">
             <input type="hidden" id="image-ext-input" name="ImageExt" value="">
 
+            <!-- Блок 1: Основные поля (таблица cards) -->
             <section class="edit-form__section">
                 <h2 class="edit-form__section-title">Основные данные карты</h2>
 
@@ -47,6 +49,7 @@
                                id="card-name"
                                name="Name"
                                type="text"
+                               maxlength="100"
                                value="${Card.Name}"
                                required
                                placeholder="Напр.: Валькирия">
@@ -58,6 +61,7 @@
                                id="card-slug"
                                name="Slug"
                                type="text"
+                               maxlength="64"
                                value="${Card.Slug}"
                                required
                                placeholder="valkyrie">
@@ -124,6 +128,7 @@
                     </div>
                 </div>
 
+                <!-- Картинка карты: либо путь, либо загрузка с ПК через FileReader -> Base64 -->
                 <div class="image-uploader">
                     <div class="image-uploader__preview">
                         <img class="image-uploader__img"
@@ -138,6 +143,7 @@
                                    id="card-icon-url"
                                    name="IconUrl"
                                    type="text"
+                                   maxlength="255"
                                    value="${Card.IconUrl}"
                                    placeholder="/images/cards/valkyrie.png">
                         </div>
@@ -158,11 +164,13 @@
                               id="card-description"
                               name="Description"
                               rows="3"
+                              maxlength="1000"
                               required
                               placeholder="Краткое описание карты из игры...">${Card.Description}</textarea>
                 </div>
             </section>
 
+            <!-- Блок 2: Боевые характеристики (таблица card_stats 1:1) -->
             <section class="edit-form__section">
                 <h2 class="edit-form__section-title">Боевые характеристики (Wordle)</h2>
 
@@ -209,9 +217,10 @@
                                id="stat-hit-speed"
                                name="HitSpeed"
                                type="text"
+                               maxlength="20"
                                value="${Stats.HitSpeed}"
                                required
-                               placeholder="1.2s или -">
+                               placeholder="1.6s, 0.4s или —">
                     </div>
 
                     <div class="filter-panel__field">
@@ -234,10 +243,13 @@
                     </div>
                 </div>
 
-                <!-- WYSIWYG-редактор Quill.js -->
+                <!-- WYSIWYG-редактор Quill.js со счётчиком 0 / 500 -->
                 <div class="filter-panel__field filter-panel__field--spaced">
-                    <label class="filter-panel__label" for="strategy-editor">Экспертная стратегия (WYSIWYG — Quill.js)</label>
-                    <div class="wysiwyg-wrap">
+                    <div class="filter-panel__label-row">
+                        <label class="filter-panel__label" for="strategy-editor">Экспертная стратегия (WYSIWYG — Quill.js)</label>
+                        <span id="strategy-char-counter" class="filter-panel__counter">0 / 500</span>
+                    </div>
+                    <div class="wysiwyg-wrap" id="strategy-editor-wrap">
                         <div id="strategy-editor">${Stats.CustomStrategyHtml}</div>
                     </div>
                     <textarea id="strategy-html-input" name="CustomStrategyHtml" hidden>${Stats.CustomStrategyHtml}</textarea>
@@ -250,6 +262,7 @@
             </div>
         </form>
 
+        <!-- Блок 3: Управление уже добавленными формами (Evolution / Hero) при редактировании -->
         $if(IsEdit)
         <section class="edit-form__section edit-form__section--spaced">
             <div class="filter-panel__header">

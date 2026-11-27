@@ -1,7 +1,9 @@
 <Solution>
-  <Project Path="src/HttpServer.Test/HttpServer.Test.csproj" />
   <Project Path="src/MiniTemplateEngine/MiniTemplateEngine.csproj" />
   <Project Path="src/MyHttpServer.Framework/MyHttpServer.Framework.csproj" />
   <Project Path="src/MyHttpServer.ORM/MyHttpServer.ORM.csproj" />
   <Project Path="src/MyHttpServer/MyHttpServer.csproj" />
+  <Project Path="Tests/MyHttpServer.Framework.Tests/MyHttpServer.Framework.Tests.csproj" />
+  <Project Path="Tests/MyHttpServer.ORM.Tests/MyHttpServer.ORM.Tests.csproj" />
+  <Project Path="Tests/MyHttpServer.TemplateRenderer.Tests/MyHttpServer.TemplateRenderer.Tests.csproj" />
 </Solution>

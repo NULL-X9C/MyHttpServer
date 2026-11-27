@@ -1,8 +1,10 @@
 using System.Net;
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using System.Web;
 using MyHttpServer.Framework.Attributes;
+using MyHttpServer.Framework.Auth;
 using MyHttpServer.Framework.Results;
 using MyHttpServer.Framework.Routing;
 
@@ -12,12 +14,26 @@ public class ControllersHandler : BaseHandler
 {
     private readonly Dictionary<string, EndpointDefinition> _routes = new(StringComparer.OrdinalIgnoreCase);
     private readonly IReadOnlyDictionary<Type, object> _services;
+    private readonly IRequestAuthenticator? _authenticator;
+    private readonly string _loginUrl;
+    private readonly string _homeUrl;
 
     public ControllersHandler(
         Assembly? controllersAssembly = null,
-        IReadOnlyDictionary<Type, object>? services = null)
+        IReadOnlyDictionary<Type, object>? services = null,
+        string loginUrl = "/login",
+        string homeUrl = "/")
     {
         _services = services ?? new Dictionary<Type, object>();
+        _loginUrl = string.IsNullOrWhiteSpace(loginUrl) ? "/login" : loginUrl;
+        _homeUrl = string.IsNullOrWhiteSpace(homeUrl) ? "/" : homeUrl;
+
+        if (_services.TryGetValue(typeof(IRequestAuthenticator), out var authService)
+            && authService is IRequestAuthenticator authenticator)
+        {
+            _authenticator = authenticator;
+        }
+
         var assembly = controllersAssembly
                        ?? Assembly.GetEntryAssembly()
                        ?? Assembly.GetExecutingAssembly();
@@ -55,11 +71,33 @@ public class ControllersHandler : BaseHandler
 
         if (string.IsNullOrEmpty(path)) path = "/";
 
+        var (requiresAuth, allowedRoles) = ResolveAuthorization(controllerType, method);
+
         _routes[$"{httpMethod}:{path}"] = new EndpointDefinition
         {
             EndpointType = controllerType,
-            EndpointAction = method
+            EndpointAction = method,
+            RequiresAuth = requiresAuth,
+            AllowedRoles = allowedRoles
         };
+    }
+
+    private static (bool RequiresAuth, string[] AllowedRoles) ResolveAuthorization(
+        Type controllerType,
+        MethodInfo method)
+    {
+        if (method.GetCustomAttribute<AllowAnonymousAttribute>() is not null)
+            return (false, []);
+
+        AuthorizeAttribute? methodAuth = method.GetCustomAttribute<AuthorizeAttribute>();
+        if (methodAuth is not null)
+            return (true, methodAuth.Roles);
+
+        AuthorizeAttribute? classAuth = controllerType.GetCustomAttribute<AuthorizeAttribute>();
+        if (classAuth is not null)
+            return (true, classAuth.Roles);
+
+        return (false, []);
     }
 
     public override async Task HandleAsync(HttpListenerContext context)
@@ -74,12 +112,37 @@ public class ControllersHandler : BaseHandler
 
         if (_routes.TryGetValue(routeKey, out var endpoint))
         {
+            // 1. Аутентификация (AuthN)
+            AuthenticatedUser? currentUser = _authenticator is not null
+                ? await _authenticator.AuthenticateAsync(context)
+                : null;
+
+            // 2. Авторизация (AuthZ) — строго ДО создания контроллера и чтения тела POST
+            if (endpoint.RequiresAuth)
+            {
+                if (currentUser is null)
+                {
+                    await HandleUnauthorizedAsync(request, response, path);
+                    return;
+                }
+
+                if (endpoint.AllowedRoles.Length > 0 &&
+                    !endpoint.AllowedRoles.Any(role => currentUser.IsInRole(role)))
+                {
+                    await HandleForbiddenAsync(request, response, path);
+                    return;
+                }
+            }
+
+            // 3. Создание контроллера и передача контекста + пользователя
             var controllerInstance = CreateControllerInstance(endpoint.EndpointType!);
             if (controllerInstance is ControllerBase baseController)
             {
                 baseController.SetContext(context);
+                baseController.SetUser(currentUser);
             }
 
+            // 4. Биндинг параметров и вызов действия
             var invokeArgs = await BindParametersAsync(request, endpoint.EndpointAction!);
             var result = endpoint.EndpointAction!.Invoke(controllerInstance, invokeArgs);
 
@@ -119,6 +182,91 @@ public class ControllersHandler : BaseHandler
         await base.HandleAsync(context);
     }
 
+    private async Task HandleUnauthorizedAsync(
+        HttpListenerRequest request,
+        HttpListenerResponse response,
+        string path)
+    {
+        if (IsJsonRequest(request, path))
+        {
+            string json = JsonSerializer.Serialize(new
+            {
+                success = false,
+                error = "Unauthorized",
+                redirectUrl = _loginUrl
+            });
+
+            await WriteStatusResponseAsync(
+                response,
+                401,
+                "application/json; charset=utf-8",
+                json);
+            return;
+        }
+
+        response.StatusCode = 303;
+        response.RedirectLocation = _loginUrl;
+        response.Close();
+    }
+
+    private async Task HandleForbiddenAsync(
+        HttpListenerRequest request,
+        HttpListenerResponse response,
+        string path)
+    {
+        if (IsJsonRequest(request, path))
+        {
+            string json = JsonSerializer.Serialize(new
+            {
+                success = false,
+                error = "Forbidden"
+            });
+
+            await WriteStatusResponseAsync(
+                response,
+                403,
+                "application/json; charset=utf-8",
+                json);
+            return;
+        }
+
+        string forbiddenPagePath = Path.Combine(Directory.GetCurrentDirectory(), "static", "403.html");
+        string html = File.Exists(forbiddenPagePath)
+            ? await File.ReadAllTextAsync(forbiddenPagePath)
+            : $"""
+               <!DOCTYPE html>
+               <html lang="ru">
+               <head><meta charset="UTF-8"><title>403 — Доступ запрещён</title></head>
+               <body>
+                   <h1>403 — Недостаточно прав</h1>
+                   <p>У вашей учётной записи нет прав для доступа к этому разделу.</p>
+                   <p><a href="{_homeUrl}">Вернуться на главную</a></p>
+               </body>
+               </html>
+               """;
+
+        await WriteStatusResponseAsync(response, 403, "text/html; charset=utf-8", html);
+    }
+
+    private static bool IsJsonRequest(HttpListenerRequest request, string path) =>
+        path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase) ||
+        path.Equals("/api", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(request.Headers["X-Requested-With"], "XMLHttpRequest", StringComparison.OrdinalIgnoreCase);
+
+    private static async Task WriteStatusResponseAsync(
+        HttpListenerResponse response,
+        int statusCode,
+        string contentType,
+        string body)
+    {
+        byte[] buffer = Encoding.UTF8.GetBytes(body);
+        response.StatusCode = statusCode;
+        response.ContentType = contentType;
+        response.ContentLength64 = buffer.Length;
+        await response.OutputStream.WriteAsync(buffer);
+        response.Close();
+    }
+
     private object CreateControllerInstance(Type controllerType)
     {
         var ctor = controllerType
@@ -143,6 +291,7 @@ public class ControllersHandler : BaseHandler
 
         return ctor.Invoke(args);
     }
+
     private async Task<object?[]> BindParametersAsync(HttpListenerRequest request, MethodInfo action)
     {
         var queryParams = HttpUtility.ParseQueryString(request.Url!.Query);
@@ -167,7 +316,6 @@ public class ControllersHandler : BaseHandler
                         {
                             foreach (var prop in jsonDoc.RootElement.EnumerateObject())
                             {
-                                // приоритет у json
                                 queryParams[prop.Name] = prop.Value.ValueKind == JsonValueKind.Null
                                     ? null
                                     : prop.Value.ToString();
@@ -176,12 +324,11 @@ public class ControllersHandler : BaseHandler
                     }
                     catch
                     {
-                        // если корявый json 
+                        // некорректный JSON игнорируем — сработает серверная валидация
                     }
                 }
                 else
                 {
-                    // x-www-form-urlencoded
                     var bodyParams = HttpUtility.ParseQueryString(requestBody);
                     foreach (string? key in bodyParams.AllKeys)
                     {
@@ -247,6 +394,7 @@ public class ControllersHandler : BaseHandler
         Type underlying = Nullable.GetUnderlyingType(type) ?? type;
         return underlying.IsPrimitive || underlying.IsEnum || underlying == typeof(string) || underlying == typeof(decimal);
     }
+
     private static object? ConvertSingleValue(string? rawValue, Type targetType, object? defaultValue)
     {
         Type underlyingType = Nullable.GetUnderlyingType(targetType) ?? targetType;

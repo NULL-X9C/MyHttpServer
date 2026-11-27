@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Переключение вкладок Базовая Герой Эволюция»
+    const IMAGE_URL_REGEX = /^(?!.*\.\.)(?:\/images\/[a-zA-Z0-9._/-]+|https?:\/\/\S+)\.(?:png|webp|jpe?g)$/i;
+
     const tabButtons = document.querySelectorAll('.js-form-tab-btn');
     const tabPanels = document.querySelectorAll('.js-form-panel');
 
@@ -23,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    //  счётчик символов и валидация формы добавления формы
+    // счётчик символов, валидация, AJAX-отправка формы 
     const addForm = document.getElementById('add-card-form');
     if (!addForm) return;
 
@@ -34,10 +35,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const charCounter = document.getElementById('char-counter');
     const maxLen = 300;
 
-    // Контейнер для вывода ошибок валидации прямо внутри формы
     const errorBox = document.createElement('div');
     errorBox.className = 'alert alert--error alert--hidden';
     addForm.prepend(errorBox);
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.remove('alert--hidden');
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 
     function updateCounter() {
         if (!descInput || !charCounter) return;
@@ -56,7 +62,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (input) input.classList.add('filter-panel__input--invalid');
     }
 
-    addForm.addEventListener('submit', (e) => {
+    addForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox.classList.add('alert--hidden');
+
         const errors = [];
         addForm.querySelectorAll('.filter-panel__input--invalid')
             .forEach(el => el.classList.remove('filter-panel__input--invalid'));
@@ -74,8 +83,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const iconUrl = iconInput ? iconInput.value.trim() : '';
-        if (!iconUrl) {
-            errors.push('Укажите путь к картинке формы.');
+        if (iconUrl && (iconUrl.length > 255 || !IMAGE_URL_REGEX.test(iconUrl))) {
+            errors.push('Путь к картинке формы должен быть до 255 символов, начинаться с /images/ (или https://) и заканчиваться на .png, .webp или .jpg.');
             markInvalid(iconInput);
         }
 
@@ -86,12 +95,61 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (errors.length > 0) {
-            e.preventDefault();
-            errorBox.textContent = errors.join(' ');
-            errorBox.classList.remove('alert--hidden');
-            errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-            errorBox.classList.add('alert--hidden');
+            showError(errors.join(' '));
+            return;
+        }
+
+        const submitBtn = addForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Добавление...';
+        }
+
+        try {
+            const body = new URLSearchParams(new FormData(addForm));
+            const response = await fetch(addForm.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                },
+                body
+            });
+
+            const contentType = response.headers.get('Content-Type') || '';
+            if (!contentType.includes('application/json')) {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+                showError('Сервер вернул неожиданный ответ. Попробуйте обновить страницу.');
+                return;
+            }
+
+            const data = await response.json();
+            if (data.success) {
+                window.location.href = data.redirectUrl || window.location.href;
+                return;
+            }
+
+            if (response.status === 401 && data.redirectUrl) {
+                window.location.href = data.redirectUrl;
+                return;
+            }
+
+            const message = data.message
+                || (Array.isArray(data.errors) ? data.errors.join(' ') : null)
+                || 'Не удалось добавить форму.';
+            showError(message);
+        } catch {
+            showError('Ошибка соединения с сервером.');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
         }
     });
 });

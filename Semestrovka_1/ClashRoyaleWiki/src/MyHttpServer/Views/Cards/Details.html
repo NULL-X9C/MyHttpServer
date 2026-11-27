@@ -6,7 +6,6 @@
     <title>${Card.Name} — характеристики и формы карты | Clash Royale Wordle</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<script src="/js/details-validation.js" defer></script>
 <body class="page" id="top">
 
 <main class="page__main">
@@ -251,7 +250,7 @@
         <section class="detail-section">
             <h2 class="detail-section__title">Добавить форму (Evolution / Hero) для ${Card.Name}</h2>
 
-            <form id="add-card-form" class="filter-panel" action="/admin/forms/add" method="POST">
+            <form id="add-card-form" class="filter-panel" action="/admin/forms/add" method="POST" novalidate>
                 <input type="hidden" name="CardId" value="${Card.Id}">
                 <input type="hidden" name="CardSlug" value="${Card.Slug}">
 
@@ -275,12 +274,13 @@
                                id="form-title-input"
                                name="Title"
                                type="text"
+                               maxlength="100"
                                required
-                               placeholder="Напр.: Hero ${Card.Name}">
+                               placeholder="Напр.: Evo ${Card.Name}">
                     </div>
 
                     <div class="filter-panel__field">
-                        <label class="filter-panel__label" for="cycles-input">Циклы / Эликсир</label>
+                        <label class="filter-panel__label" for="cycles-input">Циклы / Эликсир (1–10)</label>
                         <input class="filter-panel__input"
                                id="cycles-input"
                                name="CyclesOrCost"
@@ -293,13 +293,14 @@
                 </div>
 
                 <div class="filter-panel__field filter-panel__field--spaced">
-                    <label class="filter-panel__label" for="form-icon-input">Путь к картинке формы</label>
+                    <label class="filter-panel__label" for="form-icon-input">Путь к картинке формы (если пусто — возьмётся иконка карты)</label>
                     <input class="filter-panel__input"
                            id="form-icon-input"
                            name="FormIconUrl"
                            type="text"
+                           maxlength="255"
                            value="${Card.IconUrl}"
-                           required>
+                           placeholder="/images/cards/${Card.Slug}-ev1.png">
                 </div>
 
                 <div class="filter-panel__field filter-panel__field--spaced">
@@ -317,7 +318,7 @@
                 </div>
 
                 <div class="filter-panel__footer-actions">
-                    <button type="submit" class="btn btn--gold">Сохранить форму</button>
+                    <button type="submit" class="btn btn--purple">+ Добавить форму</button>
                 </div>
             </form>
         </section>
@@ -368,5 +369,6 @@
     </div>
 </footer>
 
+<script src="/js/details-validation.js" defer></script>
 </body>
 </html>

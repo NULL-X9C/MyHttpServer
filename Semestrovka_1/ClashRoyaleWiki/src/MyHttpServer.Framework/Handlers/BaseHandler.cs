@@ -20,8 +20,6 @@ public abstract class BaseHandler
         }
     }
     
-    // extensions
-    
     public async Task SendResponseAsync(string filePath, HttpListenerResponse response)
     {
         byte[] buffer = await File.ReadAllBytesAsync(filePath);

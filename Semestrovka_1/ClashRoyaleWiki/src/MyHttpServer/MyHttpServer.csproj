@@ -25,4 +25,8 @@
       <ProjectReference Include="..\MyHttpServer.ORM\MyHttpServer.ORM.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Application\" />
+    </ItemGroup>
+
 </Project>

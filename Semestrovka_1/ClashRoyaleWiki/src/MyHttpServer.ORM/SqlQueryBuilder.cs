@@ -118,10 +118,10 @@ public static class SqlQueryBuilder
 
         var (table, column) = GetSafeTableAndColumnNames(tableName, "id");
 
-        string sql = $"SELECT * FROM {table} WHERE {column} = @Id;";
+        string sql = $"SELECT * FROM {table} WHERE {column} = @id;";
         var parameters = new Dictionary<string, object?>
         {
-            ["@Id"] = id
+            ["@id"] = id
         };
 
         return new SqlQuery(sql, parameters);

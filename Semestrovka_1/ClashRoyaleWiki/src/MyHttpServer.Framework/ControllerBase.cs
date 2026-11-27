@@ -1,5 +1,6 @@
 using System.Net;
 using MiniTemplateEngine;
+using MyHttpServer.Framework.Auth;
 using MyHttpServer.Framework.Results;
 
 namespace MyHttpServer.Framework;
@@ -7,14 +8,26 @@ namespace MyHttpServer.Framework;
 public abstract class ControllerBase
 {
     protected HttpListenerContext Context { get; private set; } = null!;
+    protected AuthenticatedUser? CurrentUser { get; private set; }
 
-    public void SetContext(HttpListenerContext context)
-    {
-        Context = context;
-    }
+    public void SetContext(HttpListenerContext context) => Context = context;
+
+    public void SetUser(AuthenticatedUser? user) => CurrentUser = user;
 
     protected IActionResult Html(string html) => new HtmlResult(html);
     protected IActionResult Json(object data) => new JsonResult(data);
+
+    protected IActionResult Json(object data, int statusCode)
+    {
+        Context.Response.StatusCode = statusCode;
+        return new JsonResult(data);
+    }
+    
+    protected bool IsAjaxRequest() =>
+        string.Equals(
+            Context.Request.Headers["X-Requested-With"],
+            "XMLHttpRequest",
+            StringComparison.OrdinalIgnoreCase);
 
     protected IActionResult Page(string templatePath, object dataModel, IHtmlTemplateRenderer? renderer = null) =>
         new PageResult(templatePath, dataModel, renderer);

@@ -221,7 +221,6 @@ document.addEventListener('DOMContentLoaded', () => {
         fetchAndRenderCards(false);
     }
 
-    // Десктопные события
     if (desktopForm) {
         desktopForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -250,7 +249,6 @@ document.addEventListener('DOMContentLoaded', () => {
         resetBtn.addEventListener('click', resetAllFilters);
     }
 
-    // Закрытие автодополнения 
     document.addEventListener('click', (e) => {
         if (!autocompleteBox || !searchInput) return;
         if (!autocompleteBox.contains(e.target) && e.target !== searchInput) {

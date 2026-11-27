@@ -2,7 +2,7 @@ DROP TABLE IF EXISTS "card_forms" CASCADE;
 DROP TABLE IF EXISTS "card_stats" CASCADE;
 DROP TABLE IF EXISTS "cards" CASCADE;
 DROP TABLE IF EXISTS "users" CASCADE;
-
+DROP TABLE IF EXISTS "user_sessions" CASCADE;
 -- ============================================================================
 -- ШПАРГАЛКА ПО ENUM-ЗНАЧЕНИЯМ:
 -- rarity:        1=Common, 2=Rare, 3=Epic, 4=Legendary, 5=Champion
@@ -59,6 +59,14 @@ CREATE TABLE "users"
     "email"        VARCHAR(100) NOT NULL UNIQUE,
     "passwordhash" VARCHAR(255) NOT NULL,
     "role"         VARCHAR(20)  NOT NULL DEFAULT 'User'
+);
+
+CREATE TABLE "user_sessions"
+(
+    "id"        SERIAL PRIMARY KEY,
+    "tokenhash" VARCHAR(64) NOT NULL UNIQUE,
+    "userid"    INT         NOT NULL REFERENCES "users" ("id") ON DELETE CASCADE,
+    "expiresat" TIMESTAMPTZ NOT NULL
 );
 
 -- ============================================================================
