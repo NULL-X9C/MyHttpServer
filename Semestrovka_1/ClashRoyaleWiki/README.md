@@ -113,16 +113,16 @@ HttpListener
 
 * **Хэширование паролей:** `PBKDF2-SHA256` (100 000 итераций, случайная 16-байтная соль, 32-байтный хэш, сравнение через `CryptographicOperations.FixedTimeEquals`).
 * **Постоянные сессии в PostgreSQL (`user_sessions`):**
-    * При входе генерируется криптостойкий 32-байтный hex-токен; браузеру он выдаётся в `HttpOnly; SameSite=Lax` куке `clash_session` (срок жизни 12 часов), а в таблицу `user_sessions` записывается только его **SHA-256 хэш**.
-    * Сессии сохраняются при перезапуске сервера и контейнеров Docker.
-    * Просроченные сессии удаляются при старте сервера (`CleanupExpiredSessionsAsync`) и лениво при проверке.
-    * При каждой проверке актуальная роль пользователя подтягивается из таблицы `users`.
+  * При входе генерируется криптостойкий 32-байтный hex-токен; браузеру он выдаётся в `HttpOnly; SameSite=Lax` куке `clash_session` (срок жизни 12 часов), а в таблицу `user_sessions` записывается только его **SHA-256 хэш**.
+  * Сессии сохраняются при перезапуске сервера и контейнеров Docker.
+  * Просроченные сессии удаляются при старте сервера (`CleanupExpiredSessionsAsync`) и лениво при проверке.
+  * При каждой проверке актуальная роль пользователя подтягивается из таблицы `users`.
 * **Декларативная авторизация во фреймворке (DIP):**
-    * `MyHttpServer.Framework` не зависит от БД и кук — он вызывает абстракцию `IRequestAuthenticator`, реализованную адаптером `CookieRequestAuthenticator` в слое `Web`.
-    * Весь `AdminController` защищён атрибутом `[Authorize(Roles.Admin)]`.
-    * Проверка прав выполняется в `ControllersHandler` **строго до создания контроллера и чтения тела POST-запроса**:
-        * для обычных браузерных переходов: гость получает `303 See Other` на `/login`, авторизованный пользователь без роли `Admin` — `403 Forbidden`;
-        * для `/api/...` и AJAX-запросов (`X-Requested-With: XMLHttpRequest`): `401 Unauthorized` (с `redirectUrl: "/login"`) или `403 Forbidden` в формате JSON.
+  * `MyHttpServer.Framework` не зависит от БД и кук — он вызывает абстракцию `IRequestAuthenticator`, реализованную адаптером `CookieRequestAuthenticator` в слое `Web`.
+  * Весь `AdminController` защищён атрибутом `[Authorize(Roles.Admin)]`.
+  * Проверка прав выполняется в `ControllersHandler` **строго до создания контроллера и чтения тела POST-запроса**:
+    * для обычных браузерных переходов: гость получает `303 See Other` на `/login`, авторизованный пользователь без роли `Admin` — `403 Forbidden`;
+    * для `/api/...` и AJAX-запросов (`X-Requested-With: XMLHttpRequest`): `401 Unauthorized` (с `redirectUrl: "/login"`) или `403 Forbidden` в формате JSON.
 
 ---
 
@@ -182,13 +182,13 @@ HttpListener
    docker compose up --build
    ```
    При первом старте автоматически произойдёт следующее:
-    * поднимется `clash_royale_db` (PostgreSQL 16) и выполнит `sql/init.sql` (5 таблиц, 123 карты, 63 формы);
-    * `clash_royale_app` дождётся готовности базы (`healthcheck`), соберёт и запустит сервер на порту `8080`;
-    * при старте `Welcome.cs` создаст администратора по умолчанию и очистит истёкшие сессии.
+   * поднимется `clash_royale_db` (PostgreSQL 16) и выполнит `sql/init.sql` (5 таблиц, 123 карты, 63 формы);
+   * `clash_royale_app` дождётся готовности базы (`healthcheck`), соберёт и запустит сервер на порту `8080`;
+   * при старте `Welcome.cs` создаст администратора по умолчанию и очистит истёкшие сессии.
 3. После появления в логах строки `Prefix: http://+:8080/` откройте в браузере:
-    * **Каталог карт:** `http://localhost:8080/cards`
-    * **Вход в админ-панель:** `http://localhost:8080/login`
-    * **JSON API каталога:** `http://localhost:8080/api/cards`
+   * **Каталог карт:** `http://localhost:8080/cards`
+   * **Вход в админ-панель:** `http://localhost:8080/login`
+   * **JSON API каталога:** `http://localhost:8080/api/cards`
 
 > **Сохранение данных в Docker:** скрипт `sql/init.sql` выполняется только при создании пустого тома `pg_data`. При обычных перезапусках все изменения в БД и активные сессии в `user_sessions` сохраняются.
 
