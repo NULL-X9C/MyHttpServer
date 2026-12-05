@@ -146,7 +146,7 @@ public class AuthService : IAuthService
 
     public async Task EnsureDefaultAdminAsync(CancellationToken cancellationToken = default)
     {
-        User? existingAdmin = await _userRepository.GetByEmailAsync("admin@clash.ru", cancellationToken);
+        User? existingAdmin = await _userRepository.GetByEmailAsync("admin@clash.com", cancellationToken);
         if (existingAdmin is not null)
             return;
 
