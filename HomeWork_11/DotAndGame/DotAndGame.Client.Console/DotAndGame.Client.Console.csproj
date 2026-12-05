@@ -9,7 +9,6 @@
 
     <ItemGroup>
       <ProjectReference Include="..\DotAndGame.Server\DotAndGame.Server.csproj" />
-      <ProjectReference Include="..\GameAndDot.Server\GameAndDot.Server.csproj" />
     </ItemGroup>
 
 </Project>
