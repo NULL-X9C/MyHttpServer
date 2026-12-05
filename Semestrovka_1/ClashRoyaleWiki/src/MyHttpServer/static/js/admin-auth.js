@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // создание / редактирование карты 
+    // создание, редактирование карты 
     const saveCardForm = document.getElementById('save-card-form');
     if (!saveCardForm) return;
 
@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         quill.on('text-change', updateStrategyCounter);
     }
 
-    // валидация перед, AJAX-сохранение
+    // валидация, AJAX-сохранение
     saveCardForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         clearClientError(saveCardForm, cardErrorBox);

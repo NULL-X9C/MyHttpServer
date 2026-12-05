@@ -11,9 +11,9 @@ public class AuthService : IAuthService
 {
     public const string SessionCookieName = "clash_session";
 
-    private const int SaltSize = 16;          // 128 бит 
-    private const int HashSize = 32;          // 256 бит 
-    private const int Iterations = 100_000;   // число итераций PBKDF2
+    private const int SaltSize = 16;          
+    private const int HashSize = 32;       
+    private const int Iterations = 100_000;
     private static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(12);
 
     private readonly IUserRepository _userRepository;
@@ -153,7 +153,7 @@ public class AuthService : IAuthService
         var admin = new User
         {
             Username = "admin",
-            Email = "admin@clash.ru",
+            Email = "admin@clash.com",
             PasswordHash = HashPassword("admin123"),
             Role = Roles.Admin
         };

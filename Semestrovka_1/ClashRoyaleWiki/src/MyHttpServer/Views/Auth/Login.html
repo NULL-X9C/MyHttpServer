@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вход для администратора | Clash Royale Wordle</title>
+    <title>Вход для администратора | Clash Royale</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="page">
@@ -28,7 +28,6 @@
 
         <div class="alert alert--error alert--hidden" id="client-error-box"></div>
 
-        <!-- HTML-Форма №2: Авторизация (Regex №1 для Email на клиенте и сервере) -->
         <form class="auth-form" id="login-form" action="/login" method="POST" novalidate>
             <div class="filter-panel__field">
                 <label class="filter-panel__label" for="login-email">Email</label>
@@ -39,7 +38,7 @@
                        value="${Email}"
                        autocomplete="username"
                        required
-                       placeholder="admin@clash.ru">
+                       placeholder="admin@clash.com">
             </div>
 
             <div class="filter-panel__field">

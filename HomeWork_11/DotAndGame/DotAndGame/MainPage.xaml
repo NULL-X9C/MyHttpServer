@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="DotAndGame.MainPage"
+    Title="DotAndGame">
+
+    <Grid Padding="20">
+
+        <!-- Экран подключения -->
+        <VerticalStackLayout
+            x:Name="LoginLayout"
+            Spacing="15"
+            VerticalOptions="Center">
+
+            <Label
+                Text="DotAndGame"
+                FontSize="28"
+                FontAttributes="Bold"
+                HorizontalOptions="Center" />
+
+            <Entry
+                x:Name="UserNameEntry"
+                Completed="ConnectButton_Clicked"
+                Placeholder="Введите ваше имя" />
+
+            <Button
+                Text="Подключиться"
+                Clicked="ConnectButton_Clicked" />
+
+        </VerticalStackLayout>
+
+        <!-- Экран сообщений -->
+        <Grid
+            x:Name="ChatLayout"
+            IsVisible="False"
+            RowDefinitions="Auto,*,Auto"
+            RowSpacing="15">
+
+            <Label
+                x:Name="UserNameLabel"
+                Grid.Row="0"
+                FontSize="20"
+                FontAttributes="Bold" />
+
+            <ScrollView
+                x:Name="ChatScrollView"
+                Grid.Row="1">
+                <VerticalStackLayout
+                    x:Name="MessagesStack"
+                    Spacing="8" />
+            </ScrollView>
+
+
+            <Grid
+                Grid.Row="2"
+                ColumnDefinitions="*,Auto"
+                ColumnSpacing="10">
+
+                <Entry
+                    x:Name="MessageEntry"
+                    Placeholder="Введите сообщение" 
+                    Completed="SendButton_Clicked"/>
+
+                <Button
+                    Grid.Column="1"
+                    Text="Отправить"
+                    Clicked="SendButton_Clicked" />
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>
