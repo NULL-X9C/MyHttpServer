@@ -13,7 +13,6 @@ public partial class MainPage : ContentPage
         _client.MessageReceived += OnMessageReceived;
     }
 
-    // Универсальный метод, который гарантированно рисует сообщение на экране
     private void AddMessageToScreen(string text)
     {
         MessagesStack.Children.Add(new Label
