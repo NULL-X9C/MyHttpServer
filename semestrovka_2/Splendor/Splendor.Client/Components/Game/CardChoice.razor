@@ -1,0 +1,125 @@
+@using Splendor.Game
+<TableDialog Title="@Title" OnCancel="OnCancel">
+    <div class="preview">
+        @if (CardId is int id)
+        {
+            <MarketCard CardId="id" Disabled />
+        }
+        else if (DeckTier is int tier)
+        {
+            <CardBack Tier="tier" />
+        }
+    </div>
+    @if (CardId.HasValue)
+    {
+        <div class="payment" aria-live="polite">
+            @if (_payment is null)
+            {
+                <span>Не хватает жетонов для покупки</span>
+            }
+            else if (_payment.Sum() == 0)
+            {
+                <span>Бонусы покрывают всю стоимость</span>
+            }
+            else
+            {
+                <span>К оплате</span>
+                <GemRow Counts="_payment" />
+                @if (Player.Gems[Gold] > _automatic![Gold] && _automatic.Take(GameCatalog.StandardColorCount).Sum() > 0)
+                {
+                    <button class="secondary" @onclick="() => _editing = !_editing">
+                        @(_editing ? "Готово" : "Заменить золотом")
+                    </button>
+                }
+            }
+        </div>
+        @if (_editing && _payment is not null)
+        {
+            <div class="payment">
+                @for (int i = 0; i < GameCatalog.StandardColorCount; i++)
+                {
+                    int color = i;
+                    if (_automatic![color] == 0)
+                        continue;
+                    <button disabled="@(_payment[color] == 0 || _payment[Gold] >= Player.Gems[Gold])"
+                            @onclick="() => Substitute(color)">
+                        <Gem Color="@((GemColor)color)" /> → <Gem Color="GemColor.Gold" />
+                    </button>
+                }
+                <button @onclick="ResetPayment">Как было</button>
+            </div>
+        }
+    }
+    else
+    {
+        <p>Верхнюю карту из этой колоды увидите только вы.</p>
+    }
+    <div class="actions">
+        @if (CardId is int card)
+        {
+            <button class="primary" disabled="@(_payment is null)" @onclick="() => BuyAsync(card)">Купить</button>
+        }
+        @if (!Reserved)
+        {
+            <button disabled="@ReserveFull"
+                    @onclick="() => OnReserve.InvokeAsync(new ReserveCardDto(CardId, DeckTier))">
+                @if (ReserveFull)
+                {
+                    <text>Резерв заполнен</text>
+                }
+                else if (HasGold)
+                {
+                    <text>Забронировать</text> <span>+ <Gem Color="GemColor.Gold" /></span>
+                }
+                else
+                {
+                    <text>Забронировать без золота</text>
+                }
+            </button>
+        }
+        <button @onclick="OnCancel">Отмена</button>
+    </div>
+</TableDialog>
+
+@code {
+    [Parameter, EditorRequired] public PlayerStateDto Player { get; set; } = default!;
+    [Parameter] public int? CardId { get; set; }
+    [Parameter] public int? DeckTier { get; set; }
+    [Parameter] public bool Reserved { get; set; }
+    [Parameter] public bool HasGold { get; set; }
+    [Parameter] public EventCallback<BuyCardDto> OnBuy { get; set; }
+    [Parameter] public EventCallback<ReserveCardDto> OnReserve { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private const int Gold = (int)GemColor.Gold;
+    private string Title => CardId is int id
+        ? (Reserved ? "Карта из резерва" : $"Карта уровня {GameCatalog.GetCard(id).Tier}")
+        : $"Бронь вслепую из колоды {DeckTier}";
+    private bool ReserveFull => Player.ReservedCards.Count >= GameCatalog.MaxReservedCards;
+    private bool _editing;
+    private int[]? _automatic;
+    private int[]? _payment;
+
+    protected override void OnInitialized()
+    {
+        if (CardId is int id)
+        {
+            _automatic = PaymentCalculator.Calculate(GameCatalog.GetCard(id), Player.Gems, Player.Bonuses);
+            ResetPayment();
+        }
+    }
+
+    private void ResetPayment() => _payment = _automatic?.ToArray();
+
+    private void Substitute(int color)
+    {
+        _payment![color]--;
+        _payment[(int)GemColor.Gold]++;
+    }
+
+    private Task BuyAsync(int cardId)
+    {
+        var custom = _payment!.SequenceEqual(_automatic!) ? null : _payment;
+        return OnBuy.InvokeAsync(new BuyCardDto(cardId, Reserved, custom));
+    }
+}

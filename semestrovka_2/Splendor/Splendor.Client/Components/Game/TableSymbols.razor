@@ -1,0 +1,135 @@
+@* Один экземпляр рисунков на стол. Жетоны и бонусы используют одинаковые огранки. *@
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="gilt" x2=".4" y2="1">
+            <stop stop-color="#fff5c0" /><stop offset=".36" stop-color="#d6a752" />
+            <stop offset=".52" stop-color="#fff0a3" /><stop offset=".8" stop-color="#bb792b" />
+            <stop offset="1" stop-color="#ffdd85" />
+        </linearGradient>
+        <path id="glint" d="M0 -11 1.8 -2 10 0 1.8 1.6 0 10 -1.5 2 -10 0 -2 -2Z" fill="white" />
+        <symbol id="stone-White" viewBox="0 0 64 64">
+            <path d="M1 24 15 9H49L63 24 32 57Z" fill="#fff" stroke="#def8ff" stroke-width="1.5" />
+            <path d="M1 24 15 9 19 24 32 57Z" fill="#a6c2d4" />
+            <path d="M1 24H19L10 31Z" fill="#6896b8" />
+            <path d="M15 9H32L19 24Z" fill="#d9f2ff" />
+            <path d="M19 24 32 9 45 24Z" fill="#95bacf" />
+            <path d="M32 9 37 24H45Z" fill="#d4efff" />
+            <path d="M32 9H49L45 24Z" fill="#f4ffff" />
+            <path d="M45 24 49 9 63 24 32 57Z" fill="#aac6db" />
+            <path d="M63 24H45L32 57 55 32Z" fill="#608bb2" />
+            <path d="M32 57 45 24H35Z" fill="#d8edff" />
+            <path d="M1 24H63M15 9 19 24 32 57 45 24 49 9M19 24 32 9 45 24" stroke="white" fill="none" />
+            <use href="#glint" x="15" y="10" />
+        </symbol>
+        <symbol id="stone-Blue" viewBox="0 0 64 64">
+            <path d="M8 32 12 16 21 7 32 3 46 8 54 21 56 36 50 50 39 59 24 60 13 50Z" fill="#0f2fff" stroke="#bce8ff" stroke-width="2"/>
+            <path d="M12 16 32 3 19 26 8 32Z" fill="#97e6ff" />
+            <path d="M8 32 19 26 22 44 13 50Z" fill="#164fc9" />
+            <path d="M19 26 32 3 46 8 39 18Z" fill="#1785ff" />
+            <path d="M32 3 39 18 46 8Z" fill="#7bc2ff" />
+            <path d="M46 8 39 18 46 30 54 21Z" fill="#0230a3"/>
+            <path d="M54 21 46 30 39 59 56 36Z" fill="#438cff" />
+            <path d="M13 50 22 44 39 59 50 50 46 30 39 18 27 18 19 26 22 44Z" fill="#0647df"/>
+            <path d="M13 50 24 60 39 59 22 44Z M46 30 37 46 50 50Z" fill="#02176a" />
+            <path d="M22 44 37 46 39 59Z M50 50 56 36 37 46Z" fill="#00b9ff"/>
+            <path d="M13 50 22 44 19 26 27 18H39L46 30 37 46 22 44 39 59M19 26 12 16 27 18 32 3M46 30 56 36" fill="none" stroke="#bddeff" opacity=".6"/>
+            <use href="#glint" x="19" y="15" />
+        </symbol>
+        <symbol id="stone-Green" viewBox="0 0 64 64">
+            <path d="M9 13 20 3H44L55 13V51L44 61H20L9 51Z" fill="#00d88c" stroke="#afffda" stroke-width="2" />
+            <path d="M9 13 20 3H44L40 15H24L9 23Z" fill="#adffcc" />
+            <path d="M20 3 24 15 16 21 9 13Z M44 3 55 13 44 21 40 15Z" fill="#069e76" />
+            <path d="M9 13 19 23V41L9 51Z M44 42 55 51 44 61 40 49Z" fill="#005f4e" />
+            <path d="M9 51 19 41 24 49 40 49 44 61 20 61Z" fill="#008456" />
+            <path d="M20 61 24 49 40 49 29 57Z M55 13 44 21V42L55 32Z" fill="#28ffc4"/>
+            <path d="M15 16 22 9H42L49 16V48L42 55H22L15 48Z" fill="none" stroke="#b3ffe0"/>
+            <path d="M19 22 25 16H39L45 22V42L39 48H25L19 42Z" fill="#039764" stroke="#003d25" />
+            <path d="M19 22 25 16H39L19 40Z" fill="#00ce8e" />
+            <use href="#glint" x="19" y="10" />
+        </symbol>
+        <symbol id="stone-Red" viewBox="0 0 64 64">
+            <path d="M32 1 59 30 53 46 32 62 11 46 5 30Z" fill="#ff3553" stroke="#ffccae" stroke-width="2" />
+            <path d="M32 1 21 22 5 30 11 46Z" fill="#ffc3b4" />
+            <path d="M32 1 21 22H43Z" fill="#ea183a" />
+            <path d="M32 1 43 22 59 30Z" fill="#ff8786" />
+            <path d="M5 30 21 22 23 40 11 46 32 62Z" fill="#e70027" />
+            <path d="M59 30 43 22 41 40 53 46 32 62Z" fill="#840025" />
+            <path d="M21 22H43L41 40 32 48 23 40Z" fill="#bc0027"/>
+            <path d="M21 22H43L23 40Z" fill="#fa0030" />
+            <path d="M11 46 23 40 32 62Z M41 40 53 46 32 62Z" fill="#96001b"/>
+            <path d="M23 40 32 48 32 62Z M41 40 53 46 59 30Z" fill="#ff9b92" />
+            <path d="M32 1 21 22 23 40 32 48 41 40 43 22 32 1M5 30 21 22H43L59 30M11 46 23 40 32 62 41 40 53 46" stroke="#ffc59c" fill="none" opacity=".65" />
+            <use href="#glint" x="20" y="17" />
+        </symbol>
+        <symbol id="stone-Black" viewBox="0 0 64 64">
+            <path d="M4 20 20 4H44L60 20V44L44 60H20L4 44Z" fill="#1f1a2e" stroke="#f5e8e8" stroke-width="2" />
+            <path d="M4 20 20 4 24 15 15 24Z M4 44 15 40 24 49 20 60Z M44 4 60 20 49 24 40 15Z" fill="#746c81"/>
+            <path d="M4 20 20 4 15 24Z M20 4H44L40 15Z" fill="#c1c5dd" />
+            <path d="M4 20 15 24V40L4 44Z M20 60 24 49H40L44 60Z" fill="#413c50" />
+            <path d="M60 20 49 24V40L60 44Z M44 60 40 49 49 40Z" fill="#080812"/>
+            <path d="M49 40 60 44 44 60Z" fill="#aba6c2" />
+            <path d="M15 24 24 15H40L49 24V40L40 49H24L15 40Z" fill="#100f1a" stroke="#938ea8" />
+            <path d="M15 24 24 15H40L15 40Z" fill="#373545" />
+            <use href="#glint" x="16" y="14" />
+        </symbol>
+        <symbol id="stone-Gold" viewBox="0 0 64 64">
+            <path d="M4 34 34 9 54 16 60 33 29 57 3 47Z" fill="#9e4805" stroke="#fff0ad" stroke-width="2"/>
+            <path d="M4 34 29 42V57L3 47Z" fill="#ce7405"/>
+            <path d="M29 42 54 16 60 33 29 57Z" fill="#f8a418"/>
+            <path d="M4 34 34 9 54 16 29 43Z" fill="url(#gilt)" stroke="#fff2a2" stroke-width="2"/>
+            <path d="M5 43 26 51M36 40 36 49 44 43 43 34" fill="#fff090" stroke="#ffcd59" opacity=".75"/>
+            <use href="#glint" x="35" y="10" />
+        </symbol>
+        <symbol id="crown" viewBox="0 0 32 28" fill="currentColor">
+            <path d="M2 7 10 14 16 3 22 14 30 7 26 21H6ZM6 23H26V26H6Z"/>
+            <circle cx="2" cy="6" r="2"/><circle cx="16" cy="3" r="2.5"/><circle cx="30" cy="6" r="2"/>
+        </symbol>
+        <symbol id="cards" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none">
+            <rect x="9" y="4" width="12" height="17" rx="2" />
+            <path d="M6 19 2 5 14 2 M15 9 17 12.5 15 16 13 12.5Z" />
+        </symbol>
+        <symbol id="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 3H4V21H10M9 12H22M17 7 22 12 17 17" />
+        </symbol>
+        <symbol id="down" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M3 6 8 11 13 6" />
+        </symbol>
+        <symbol id="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 10 8 14 16 6" />
+        </symbol>
+
+        @* Декоративные эмблемы для мест без портрета. *@
+        <symbol id="crest-1" viewBox="0 0 40 40" fill="currentColor">
+            <circle cx="20" cy="7" r="5.5"/><circle cx="9" cy="14" r="4.5"/><circle cx="31" cy="14" r="4.5"/>
+            <circle cx="10" cy="26" r="4.5"/><circle cx="30" cy="26" r="4.5"/><circle cx="20" cy="33" r="4.5"/>
+        </symbol>
+        <symbol id="crest-2" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M3 9 20 4 37 9V19Q37 31 20 38 3 31 3 19ZM7 12V16H33V12L20 8ZM8 24Q10 29 20 34 30 29 32 24Z" fill-rule="evenodd"/>
+        </symbol>
+        <symbol id="crest-3" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M3 36V32H6V18L3 15V8H7V11H10V8H14V14H16V8H14V2H18V5H22V2H26V8H24V14H26V8H30V11H33V8H37V15L34 18V32H37V36H24V29A4 4 0 0 0 16 29V36ZM10 22H13V17H10ZM27 22H30V17H27ZM18 18H22V12H18Z" fill-rule="evenodd"/>
+        </symbol>
+        <symbol id="crest-4" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M16 36 19 25 7 34 13 24 4 27 12 19 2 20 9 16 1 13V4L17 14 16 9 10 6 17 4 20 10 23 4 30 6 24 9 23 14 39 4V13L31 16 38 20 28 19 36 27 27 24 33 34 21 25 24 36 20 39Z"/>
+        </symbol>
+        <symbol id="crest-5" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M20 1 23 8 30 3 27 12H13L10 3 17 8ZM11 14H29Q28 23 21 24V30L26 24 37 19 33 27 38 29 21 34V39H18V34L2 29 7 27 3 19 14 24 18 30V24Q12 22 11 14Z"/>
+        </symbol>
+        <symbol id="crest-6" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M18 24C20 14 7 14 20 1 33 14 20 14 22 24H23C23 6 46 9 34 24Q31 14 26 24ZM17 24C17 6 -6 9 6 24Q9 14 14 24ZM11 26H29V29H11ZM17 30Q16 36 8 34L14 30ZM23 30Q24 36 32 34L26 30ZM18 30H22L24 34 20 40 16 34Z"/>
+        </symbol>
+        <symbol id="crest-7" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M14 12C4 -2 36 -2 26 12 39 3 45 24 29 22 44 29 24 46 20 29 16 46 -4 29 11 22 -5 24 1 3 14 12ZM20 11A9 9 0 1 0 20 29A9 9 0 1 0 20 11Z" fill-rule="evenodd"/>
+            <circle cx="20" cy="20" r="6"/>
+        </symbol>
+        <symbol id="crest-8" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M20 1 24 6 20 11 16 6ZM8 9 16 12 8 16 5 12ZM32 9 35 12 32 16 24 12ZM20 13Q23 25 36 31L26 30 28 36 23 32 20 39 17 32 12 36 14 30 4 31Q17 25 20 13"/>
+        </symbol>
+        <symbol id="crest-9" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M31 6A18 18 0 1 0 31 34 14 14 0 1 1 31 6ZM31 10 33 17 40 17 34 21 37 29 31 24 25 29 27 21 21 17 29 17Z"/>
+        </symbol>
+        <symbol id="crest-10" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M3 37 12 24C11 10 26 3 38 1L34 13 24 16 32 16 26 23 16 24 23 26 13 29 5 39ZM15 23 30 8 18 24Z" fill-rule="evenodd"/>
+        </symbol>
+    </defs>
+</svg>

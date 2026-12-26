@@ -1,0 +1,18 @@
+<span class="back" data-tier="@Tier" title="Уровень @Tier">
+    <img src="cards/back-@(Tier).jpg" alt="" draggable="false"/>
+    <span class="deck-info">
+        <span class="rank">@(Tier switch { 3 => "III", 2 => "II", _ => "I" })</span>
+        @if (Count is not null)
+        {
+            <span class="remaining" aria-label="Осталось карт — @Count">
+                <svg class="icon" aria-hidden="true"><use href="#cards"/></svg>
+                @Count
+            </span>
+        }
+    </span>
+</span>
+
+@code {
+    [Parameter] public int Tier { get; set; }
+    [Parameter] public int? Count { get; set; }
+}

@@ -1,0 +1,91 @@
+@page "/"
+@using Splendor.Game
+@implements IDisposable
+
+@if (_lifetime is not null && _session.State is { Board: { Phase: not TurnPhase.Lobby }, Result: null })
+{
+    <GameTable Session="_session" Token="_lifetime.Token" OnLeave="ReturnToMenu" />
+}
+else
+{
+    <div class="entry">
+        <aside class="landscape" aria-label="Splendor">
+            <div class="signature">
+                <svg viewBox="0 0 100 68" aria-hidden="true">
+                    <path d="M17 5H83L98 26 50 64 2 26Z M2 26H98 M17 5L30 26 50 64 70 26 83 5 M30 26L50 5 70 26"/>
+                </svg>
+                <div>Splendor</div>
+                <span>Роскошь</span>
+            </div>
+        </aside>
+        <section class="panel">
+            @if (_showMenu)
+            {
+                <div class="main-menu">
+                    <div class="eyebrow">Сетевая партия · @GameCatalog.PlayersCount игрока</div>
+                    <h1>Главное меню</h1>
+                    <button class="primary" @onclick="() => _showMenu = false">Начать игру <span aria-hidden="true">→</span></button>
+                    <button @onclick="App.QuitGame">Выйти из игры</button>
+                </div>
+            }
+            else if (_session.State.Result is { } result)
+            {
+                <Results Result="result" PlayerId="_session.State.PlayerId" />
+                <button class="primary" @onclick="ReturnToMenu">В главное меню</button>
+            }
+            else if (_lifetime is not null && _session.State.PlayerId is int id)
+            {
+                <Lobby Update="_session.State.Lobby" PlayerId="id" />
+                @if (_session.State.LobbyNotice is { } notice)
+                {
+                    <p class="lobby-notice" role="status">@notice</p>
+                }
+                <button class="secondary" @onclick="ReturnToMenu">Выйти из лобби</button>
+            }
+            else
+            {
+                <LoginForm Settings="_settings" Busy="@(_lifetime is not null)" Error="@_session.ConnectionError"
+                           OnConnect="ConnectAsync" OnCancel="CancelConnection" />
+                @if (_lifetime is null)
+                {
+                    <button class="back-to-menu" @onclick="ReturnToMenu">В главное меню</button>
+                }
+            }
+        </section>
+    </div>
+}
+
+@code {
+    private readonly ConnectionSettings _settings = new();
+    private bool _showMenu = true;
+    private ClientSession _session = new();
+    private CancellationTokenSource? _lifetime;
+
+    private async Task ConnectAsync()
+    {
+        if (_lifetime is not null)
+            return;
+
+        _session = new ClientSession();
+        using var lifetime = new CancellationTokenSource();
+        _lifetime = lifetime;
+        try
+        {
+            await _session.RunAsync(_settings, StateHasChanged, lifetime.Token);
+        }
+        finally
+        {
+            _lifetime = null;
+        }
+    }
+
+    private void ReturnToMenu()
+    {
+        CancelConnection();
+        _session = new ClientSession();
+        _showMenu = true;
+    }
+
+    private void CancelConnection() => _lifetime?.Cancel();
+    public void Dispose() => CancelConnection();
+}

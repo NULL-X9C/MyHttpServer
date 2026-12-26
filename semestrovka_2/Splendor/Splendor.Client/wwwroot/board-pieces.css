@@ -1,0 +1,560 @@
+/* Жетон с числом, огранённый камень без числа и стопка в банке. */
+.gems {
+    display: inline-flex;
+    gap: .22em;
+    align-items: center;
+}
+
+.gem {
+    --size: 1.82em;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    flex: none;
+    color: white;
+    line-height: 1;
+    font-weight: 700;
+    text-shadow: 0 1px 2px #0008;
+}
+
+.White {
+    --light: #fff;
+    --color: #eceff3;
+    --dark: #a0acb9;
+    --rim: #778088;
+}
+
+.Blue {
+    --light: #67c4ff;
+    --color: #1966ca;
+    --dark: #0d3882;
+    --rim: #062058;
+}
+
+.Green {
+    --light: #76edb9;
+    --color: #059e66;
+    --dark: #036143;
+    --rim: #003b29;
+}
+
+.Red {
+    --light: #ff9680;
+    --color: #d13339;
+    --dark: #941520;
+    --rim: #590f16;
+}
+
+.Black {
+    --light: #88838c;
+    --color: #353340;
+    --dark: #171520;
+    --rim: #100f1a;
+}
+
+.Gold {
+    --light: #fff5a0;
+    --color: #ffd15b;
+    --dark: #be7f21;
+    --rim: #835018;
+}
+
+.gem.White, .gem.Gold {
+    color: #231e19;
+    text-shadow: 0 1px 1px #fff7;
+}
+
+.gem[data-count] {
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 7%, var(--light) -19%, var(--color) 36%, var(--dark) 90%);
+    border: 1px solid #ffe1a0cf;
+    box-shadow: inset 0 1px 2px #ffffff70, inset 0 -2px 2px #06051f38,
+    0 1px 0 var(--rim), 0 2px 3px #061613a8;
+}
+
+.stone {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 2px 1px #090a16ae);
+}
+
+.supply .gem {
+    border: 1px solid var(--light);
+    border-bottom-color: var(--dark);
+    background: radial-gradient(ellipse at 35% 12%, #fff8, transparent 58%),
+    repeating-conic-gradient(from 9deg, transparent 0deg 24deg, #ffe6a8 25deg 34deg, transparent 35deg 36deg),
+    linear-gradient(140deg, var(--light), var(--color) 43%, var(--dark) 100%);
+    box-shadow: inset 0 -1px 3px var(--dark), inset 0 1px 2px #fffc,
+    0 3px 0 var(--rim), 0 5px 0 var(--dark), 0 7px 0 var(--rim), 0 9px 6px #011511c7;
+}
+
+.supply .gem::before {
+    content: "";
+    position: absolute;
+    inset: 9%;
+    border-radius: inherit;
+    border: 1px solid #ffe9b6;
+    box-shadow: 0 0 0 1px #171a264f, inset 0 2px 6px var(--rim), inset 0 -1px 2px #fff6;
+    background: radial-gradient(circle at 40% 28%, var(--color), var(--dark));
+}
+
+.supply .stone {
+    width: 70%;
+    height: 70%;
+    filter: drop-shadow(0 2px 2px #120e20a1);
+}
+
+.supply .gem > span {
+    position: absolute;
+    bottom: -12%;
+    right: -11%;
+    width: 1.55em;
+    height: 1.55em;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #102522;
+    color: var(--ivory);
+    font-size: clamp(14px, calc(var(--size) * .265), 25px);
+    font-weight: 600;
+    text-shadow: none;
+    border: 1px solid var(--pale-gold);
+    box-shadow: 0 2px 3px #00130d9c;
+}
+
+/* Поле рисунка не зависит от числа камней в цене. */
+.market-card, .empty, .back, .deck {
+    display: block;
+    container-type: size;
+    position: relative;
+    padding: 0;
+    border-radius: 9px;
+    min-inline-size: 0;
+    min-block-size: 0;
+    isolation: isolate;
+}
+
+.market-card, .back {
+    overflow: hidden;
+    border: 1px solid #e6c780;
+    box-shadow: 0 0 0 1px #3d3423, 0 2px 0 1px #8b6b3d, 0 5px 9px #011f19aa;
+}
+
+.market-card {
+    background: #486a60 center 62% / cover no-repeat;
+    color: #fffae5;
+}
+
+.market-card[data-tier="2"] {
+    background-position: center 70%;
+}
+
+.market-card[data-tier="3"] {
+    background-position: center 90%;
+}
+
+.market-card::before, .market-card::after, .back::after {
+    position: absolute;
+    content: "";
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+.market-card::before {
+    inset: 0;
+    background: linear-gradient(180deg, #09221e63, transparent 31%, transparent 56%, #0a1814ab 93%),
+    radial-gradient(ellipse 78% 68% at 0 0, #131f21a8, transparent 66%);
+    box-shadow: inset 0 0 10px #24180b5c;
+}
+
+.market-card::after {
+    inset: 3px;
+    border: 1px solid #ffe9b75c;
+    border-radius: 6px;
+}
+
+.prestige, .bonus, .affordable, .market-card > .gems {
+    position: absolute;
+}
+
+.prestige {
+    left: 7%;
+    top: 3%;
+    font: bold min(25cqw, 27cqh)/1 var(--display);
+    text-shadow: 0 1px 1px #271908, 0 2px 4px #1e0f02e8, 0 0 8px #180b08;
+}
+
+.bonus {
+    right: 5%;
+    top: 4%;
+}
+
+.bonus .gem {
+    --size: min(29cqw, 31cqh);
+}
+
+.bonus .stone {
+    filter: drop-shadow(0 2px 1px #17150fe8) drop-shadow(0 0 2px #24130966);
+}
+
+.market-card > .gems {
+    left: 6%;
+    bottom: 6%;
+    font-size: clamp(8px, min(10.6cqw, 12cqh), 26px);
+}
+
+.affordable {
+    width: min(14cqw, 17cqh);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: #104434;
+    color: var(--pale-gold);
+    right: 6%;
+    bottom: 32%;
+    box-shadow: 0 1px 4px #1e16049e;
+    border-radius: 50%;
+    border: 1px solid var(--pale-gold);
+}
+
+.affordable svg.icon {
+    width: 78%;
+    height: 78%;
+}
+
+@container (width < 82px) {
+    .market-card > .gems {
+        flex-wrap: wrap;
+        width: 88%;
+        gap: 2px;
+        font-size: clamp(9px, 14cqw, 10px);
+    }
+
+    .market-card > .gems .gem {
+        --size: min(1.82em, 26cqw);
+    }
+
+    .market-card > .gems:has(.gem:nth-child(4)) {
+        width: 4em;
+    }
+
+    .market-card .affordable {
+        bottom: 50%;
+    }
+}
+
+.empty {
+    display: grid;
+    place-content: center;
+    font: 1.15em var(--display);
+    border: 1px dashed var(--trim);
+    color: #ffedbd9e;
+    background: #00241b3b;
+}
+
+.tier .market-card {
+    animation: reveal .38s ease-out;
+}
+
+:is(.market-card, .deck, .noble):enabled {
+    transition: transform .16s ease-out, box-shadow .16s ease-out;
+}
+
+:is(.market-card, .deck, .noble):enabled:hover, .market-card[aria-pressed=true] {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 2px #ffdb7f, 0 6px 13px #001d17c2;
+    z-index: 1;
+}
+
+/* Рубашки трёх колод, метки уровня и остатка. */
+.deck {
+    background: none;
+    border: 0;
+    box-shadow: 1px 2px #dbbb79, 1px 3px #3c2b16, 2px 5px #bca36c, 2px 6px #3c2b16, 2px 9px 8px #01160e91;
+    margin-right: 3px;
+    margin-bottom: 4px;
+}
+
+.deck .back, .preview .back {
+    width: 100%;
+    height: 100%;
+}
+
+.back[data-tier="1"] {
+    background: #063d23;
+}
+
+.back[data-tier="2"] {
+    background: #612b07;
+}
+
+.back[data-tier="3"] {
+    background: #152b58;
+}
+
+/* Надпись на каждой рубашке находится примерно на 35% высоты. */
+.back img {
+    position: absolute;
+    width: 100%;
+    height: auto;
+    left: 0;
+    top: 35%;
+    transform: translateY(-35%);
+    pointer-events: none;
+}
+
+.back::after {
+    inset: 3px;
+    border: 1px solid #ffe9b78c;
+    border-radius: 6px;
+    box-shadow: 0 0 0 3px #13120933;
+}
+
+.deck-info {
+    display: flex;
+    align-items: center;
+    gap: .48em;
+    position: absolute;
+    left: 50%;
+    bottom: 9%;
+    transform: translateX(-50%);
+    padding: .27em .55em;
+    color: var(--ivory);
+    background: #091d19e8;
+    border: 1px solid #e4c484;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px #0d0f0b66;
+    font-size: min(13cqw, 11cqh, 25px);
+    line-height: 1;
+    font-weight: 600;
+}
+
+.rank {
+    color: var(--pale-gold);
+    font: 1.1em/1 var(--display);
+}
+
+.remaining {
+    display: flex;
+    align-items: center;
+    gap: .28em;
+    padding-left: .48em;
+    border-left: 1px solid var(--trim);
+}
+
+@container (aspect-ratio < 3/4) {
+    .back img {
+        top: 50%;
+        transform: translateY(-50%);
+        mask-image: linear-gradient(transparent, black 12% 88%, transparent);
+    }
+}
+
+@container (width < 85px) {
+    .deck-info {
+        font-size: min(20cqw, 14cqh);
+        padding-inline: .3em;
+        gap: .3em;
+    }
+
+    .remaining {
+        padding-left: .3em;
+    }
+
+    .deck-info .remaining .icon {
+        display: none;
+    }
+}
+
+@container (width < 48px) {
+    .deck-info {
+        flex-direction: column;
+        font-size: 11px;
+        gap: .15em;
+        bottom: 7%;
+    }
+
+    .remaining {
+        padding-left: 0;
+        border-left: none;
+    }
+}
+
+.deck-info .remaining .icon {
+    width: 1em;
+    height: 1em;
+}
+
+/* Слева остаются очки и требования, справа виден портрет. */
+.nobles {
+    display: flex;
+    gap: var(--gap);
+    justify-content: center;
+}
+
+.noble {
+    --banner: #6f2537;
+    container-type: size;
+    position: relative;
+    overflow: hidden;
+    flex: 0 1 calc((100% - 4 * var(--gap)) / 5);
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 38% 29% 33%;
+    align-items: center;
+    justify-items: start;
+    padding: 0;
+    border: 1px solid #dfbc79;
+    border-radius: 7px;
+    background: linear-gradient(125deg, #3d2d1c, #18130d 58%);
+    box-shadow: var(--edge);
+    font-family: var(--display);
+    text-shadow: 0 1px 3px #140903;
+}
+
+.noble .portrait {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: min(73cqw, 128cqh);
+    height: 100%;
+    object-fit: cover;
+    object-position: 61% 20%;
+    mask-image: linear-gradient(90deg, transparent, black 35%);
+}
+
+/* На портрете принцессы лицо ближе к центру кадра. */
+.noble[data-noble="10"] .portrait {
+    right: -8cqw;
+}
+
+.noble::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid #ffe9b753;
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px #1d0e0c42;
+    background: linear-gradient(transparent 55%, #120b05cf);
+    pointer-events: none;
+}
+
+.reward, .noble-name, .noble .gems {
+    z-index: 1;
+    margin-left: 6cqw;
+}
+
+.reward {
+    display: flex;
+    gap: .18em;
+    align-items: center;
+    color: var(--pale-gold);
+    font: bold min(15cqw, 24cqh)/1 var(--display);
+}
+
+.noble .reward .icon {
+    width: 1em;
+    height: 1em;
+}
+
+.noble .gems, .line .gems {
+    font-family: "Segoe UI", sans-serif;
+}
+
+.noble .gems {
+    font-size: clamp(10px, min(8.5cqw, 14cqh), 21px);
+}
+
+.noble .gem {
+    --size: 1.7em;
+    border-radius: 4px;
+}
+
+.noble-name {
+    font-size: clamp(11px, min(10.5cqw, 17cqh), 23px);
+    line-height: 1.06;
+    text-align: left;
+    text-wrap: balance;
+    margin-bottom: 2cqh;
+    margin-right: 6cqw;
+}
+
+.noble[data-noble="9"] .noble-name, .noble:has(.standard) .noble-name {
+    font-size: clamp(9px, min(8cqw, 13.5cqh), 20px);
+}
+
+@container (width < 110px) or (aspect-ratio < 5/4) {
+    .noble .portrait {
+        height: 82%;
+        object-position: 61% 28%;
+        mask-image: linear-gradient(90deg, transparent, black 35%), linear-gradient(black 72%, transparent);
+        mask-composite: intersect;
+    }
+
+    .noble .gems {
+        align-self: end;
+        margin-bottom: 2cqh;
+    }
+
+    .noble[data-noble="9"] .noble-name {
+        margin-bottom: 4cqh;
+    }
+}
+
+.noble:enabled {
+    outline: 2px solid #ffe699;
+    outline-offset: 2px;
+}
+
+.table:has(.noble:enabled) .noble:disabled {
+    opacity: .62;
+}
+
+/* Если портрета нет, сохраняем герб из комплекта стола. */
+.noble:has(.standard) {
+    background: linear-gradient(112deg, #324842, #132f2c 72%);
+}
+
+.noble:is([data-noble="2"], [data-noble="6"]) {
+    --banner: #204d88;
+}
+
+.noble:is([data-noble="1"], [data-noble="9"]) {
+    --banner: #79401d;
+}
+
+.noble:is([data-noble="4"], [data-noble="8"]) {
+    --banner: #533971;
+}
+
+.noble:is([data-noble="5"], [data-noble="10"]) {
+    --banner: #12655a;
+}
+
+.standard {
+    position: absolute;
+    right: 8%;
+    top: 0;
+    width: 29%;
+    height: 64%;
+    color: var(--pale-gold);
+    background: linear-gradient(105deg, #fff2, transparent 55%, #0f00072e), var(--banner);
+    border-inline: 1px solid var(--brass);
+    border-bottom: 1px solid var(--brass);
+    border-radius: 0 0 55% 55% / 0 0 28% 28%;
+    box-shadow: 0 2px 3px #09171299, inset 0 0 6px #1d0e0c80;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    overflow: hidden;
+}
+
+.standard svg {
+    width: 78%;
+    height: 78%;
+    filter: drop-shadow(0 1px 1px #24160c);
+}

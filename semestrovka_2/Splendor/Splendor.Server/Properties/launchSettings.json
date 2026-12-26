@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Локальная партия": {
+      "commandName": "Project",
+      "commandLineArgs": "--dev-ephemeral-cert",
+      "environmentVariables": {
+        "SPLENDOR_TARGET_POINTS": "1"
+      }
+    }
+  }
+}

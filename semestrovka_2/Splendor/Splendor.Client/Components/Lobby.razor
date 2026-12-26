@@ -1,0 +1,24 @@
+<div class="eyebrow">Лобби</div>
+<h1>Сбор игроков</h1>
+@if (Update is null)
+{
+    <p role="status">Получаем список игроков…</p>
+}
+else
+{
+    <p role="status">Подключено @Update.Players.Count(p => p.IsConnected) из @Update.MaxPlayers</p>
+    @foreach (var player in Update.Players)
+    {
+        <div class="person">
+            <div><strong>@player.Nickname @(player.PlayerId == PlayerId ? "(вы)" : "")</strong>
+                <div class="mail">@player.Email</div>
+            </div>
+            <span>@(player.IsConnected ? "В сети" : "Вышел")</span>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public LobbyUpdateDto? Update { get; set; }
+    [Parameter] public int PlayerId { get; set; }
+}
