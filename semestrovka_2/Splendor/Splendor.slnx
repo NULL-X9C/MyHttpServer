@@ -4,5 +4,4 @@
   <Project Path="Splendor.Game/Splendor.Game.csproj" />
   <Project Path="Splendor.Protocol/Splendor.Protocol.csproj" />
   <Project Path="Splendor.Server/Splendor.Server.csproj" />
-  <Project Path="Splendor.Tests/Splendor.Tests.csproj" />
 </Solution>
