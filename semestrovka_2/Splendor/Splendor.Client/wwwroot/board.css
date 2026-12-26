@@ -772,6 +772,17 @@
     background: #642f2a;
 }
 
+@keyframes opening-deal {
+    from {
+        translate: calc((-100% - var(--gap)) * var(--slot));
+        rotate: -6deg;
+        opacity: 0;
+        visibility: hidden;
+    }
+    15% { opacity: 1; visibility: visible; }
+    from, to { pointer-events: none; }
+}
+
 @keyframes reveal {
     from {
         opacity: .3;

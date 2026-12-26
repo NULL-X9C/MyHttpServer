@@ -35,7 +35,7 @@
     <div class="table-grid" inert="@DialogOpen">
         <GemPicker @key="Board" Counts="@(Discard ? Me!.Gems : Board.BankGems)" Discard="Discard"
                    Disabled="@(!CanPlay && !Discard)" OnConfirm="SendGemsAsync" />
-        <div class="market">
+        <div class="market @(Board.TurnNumber == 1 ? "opening" : "")">
             <div class="nobles" aria-label="Вельможи" role="group">
                 @foreach (int id in Board.NobleIds.Union(Board.PendingNobleIds))
                 {

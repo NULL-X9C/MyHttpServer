@@ -1,14 +1,17 @@
-<div class="eyebrow">Итоги партии</div>
-<h1 role="status">@(PlayerId == Result.WinnerPlayerId ? "Вы победили!" : $"Победитель — {Result.WinnerNickname}")</h1>
-@if (!string.IsNullOrWhiteSpace(Result.Reason))
-{
-    <p>@Result.Reason</p>
-}
+<header class="result-heading">
+    <VictoryCrown />
+    <div class="eyebrow">Итоги партии</div>
+    <h1 role="status">@(PlayerId == Result.WinnerPlayerId ? "Вы победили!" : $"Победитель - {Result.WinnerNickname}")</h1>
+    @if (!string.IsNullOrWhiteSpace(Result.Reason))
+    {
+        <p>@Result.Reason.Replace('—', '-')</p>
+    }
+</header>
 @foreach (var row in Result.Standings.OrderBy(p => p.Rank))
 {
-    <div class="person">
+    <div class="person standing @(row.PlayerId == Result.WinnerPlayerId ? "winner" : "")">
         <div><strong>@(row.Rank). @row.Nickname @(row.PlayerId == PlayerId ? "(вы)" : "")</strong>
-            <div class="mail">Карт — @row.PurchasedCardCount · Вельмож — @row.NobleCount</div>
+            <div class="mail">Карт - @row.PurchasedCardCount · Вельмож - @row.NobleCount</div>
         </div>
         <strong>@row.Points очк.</strong>
     </div>

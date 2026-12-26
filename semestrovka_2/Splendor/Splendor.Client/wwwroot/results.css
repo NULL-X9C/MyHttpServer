@@ -1,0 +1,125 @@
+.result-heading {
+    text-align: center;
+    margin-bottom: 1.35rem;
+}
+
+.result-heading h1 {
+    margin: .35rem 0 .6rem;
+    color: var(--pine);
+    text-wrap: balance;
+}
+
+.result-heading p {
+    font-size: .95rem;
+    color: #58675e;
+    text-wrap: balance;
+}
+
+.victory {
+    display: block;
+    width: 100%;
+    max-height: clamp(4.5rem, 12vh, 7.25rem);
+    margin: 0 auto .5rem;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.victory-crown, .victory-stone {
+    transform-box: fill-box;
+    transform-origin: center;
+    filter: drop-shadow(0 3px 2px #75400133);
+}
+
+.victory-flight {
+    opacity: 0;
+}
+
+.standing {
+    padding: .95rem 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.standing.winner {
+    position: relative;
+    overflow: hidden;
+    background: var(--pine);
+    border: 1px solid #c59a55;
+    border-radius: 7px;
+    color: var(--paper);
+}
+
+.standing.winner .mail {
+    color: #d0e1d8;
+}
+
+.standing.winner > strong {
+    color: #ffdf99;
+    font: bold 1.25rem Georgia, serif;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .victory-crown {
+        animation: crown-landing 1.05s both;
+    }
+
+    .victory-flight {
+        animation: gem-flight 1.45s cubic-bezier(.24, .35, .55, .85) var(--delay) both;
+    }
+
+    .victory-stone {
+        animation: gem-arc 1.45s var(--delay) both;
+    }
+
+    .standing.winner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(110deg, transparent 30%, #ffdf993d 49%, #fff9da5c 52%, transparent 70%);
+        animation: winner-glint 1.45s 1s ease-in-out both;
+    }
+}
+
+@keyframes crown-landing {
+    0%   { transform: translateY(-82px) scale(.65) rotate(-12deg); opacity: 0; animation-timing-function: ease-in; }
+    30%  { opacity: 1; }
+    50%  { transform: translateY(3px) scale(1.06, .94); }
+    70%  { transform: translateY(-11px) rotate(3deg); }
+    86%  { transform: translateY(1px); }
+    100% { transform: none; }
+}
+
+@keyframes gem-flight {
+    0%   { transform: translateX(0); opacity: 0; }
+    12%, 74% { opacity: 1; }
+    100% { transform: translateX(var(--distance)); opacity: 0; }
+}
+
+@keyframes gem-arc {
+    0%   { transform: translateY(0) rotate(0); animation-timing-function: ease-out; }
+    42%  { transform: translateY(calc(-1 * var(--rise))) rotate(130deg); animation-timing-function: ease-in; }
+    100% { transform: translateY(40px) rotate(310deg); }
+}
+
+@keyframes winner-glint {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(100%); }
+}
+
+@media (max-height: 760px), (max-width: 800px) {
+    .panel:has(.result-heading) {
+        padding-block: 1.25rem;
+    }
+
+    .result-heading {
+        margin-bottom: 1rem;
+    }
+
+    .result-heading h1 {
+        font-size: clamp(1.65rem, 7vw, 2.1rem);
+    }
+
+    .standing {
+        padding: .65rem .8rem;
+    }
+}

@@ -259,6 +259,22 @@
     animation: reveal .38s ease-out;
 }
 
+/* Первой из колоды выходит самая дальняя карта, затем остальные по очереди. */
+.opening .tier-3 { --row: 0; }
+.opening .tier-2 { --row: 1; }
+.opening .tier-1 { --row: 2; }
+
+.opening .market-card:nth-child(2) { --slot: 1; }
+.opening .market-card:nth-child(3) { --slot: 2; }
+.opening .market-card:nth-child(4) { --slot: 3; }
+.opening .market-card:nth-child(5) { --slot: 4; }
+
+.opening .market-card {
+    --delay: calc((var(--row) * 4 + 4 - var(--slot)) * 110ms);
+    animation: reveal .38s ease-out var(--delay) backwards,
+               opening-deal .66s cubic-bezier(.22, .7, .28, 1) var(--delay) backwards;
+}
+
 :is(.market-card, .deck, .noble):enabled {
     transition: transform .16s ease-out, box-shadow .16s ease-out;
 }
