@@ -2,13 +2,13 @@
 
 Сетевая настольная игра для **четырёх игроков**. В одной комнате игроки собирают жетоны, покупают карты и привлекают вельмож. Сервер раздаёт карты, проверяет каждый ход и определяет победителя. Клиенты для Windows подключаются по TCP через TLS.
 
-[Быстрый запуск](#быстрый-запуск) · [Настройки сервера](#настройки-сервера) · [Сертификаты и локальная сеть](#сертификаты-и-локальная-сеть) · [Правила](#правила) · [Тесты](#тесты) · [Структура проекта](#структура-проекта)
+[Быстрый запуск](#быстрый-запуск) · [Настройки сервера](#настройки-сервера) · [Сертификаты и локальная сеть](#сертификаты-и-локальная-сеть) · [Правила](#правила) · [Структура проекта](#структура-проекта)
 
-[Окно правил](docs/game-rules.png) · [Сетевой протокол](docs/Protocol.md)
+[Компактный вид стола](docs/game-table-compact.png) · [Окно правил](docs/game-rules.png) · [Сетевой протокол](docs/Protocol.md)
 
 ## Быстрый запуск
 
-Команды выполняются в PowerShell из папки с [Splendor.slnx](Splendor.slnx). Для игры на одном компьютере нужны Windows 10 (сборка 17763 или новее) или Windows 11, .NET 10 SDK, поддержка .NET MAUI для Windows и WebView2 Runtime. Для сервера и тестового проекта достаточно .NET 10 SDK.
+Команды выполняются в PowerShell из папки с [Splendor.slnx](Splendor.slnx). Для игры на одном компьютере нужны Windows 10 (сборка 17763 или новее) или Windows 11, .NET 10 SDK, поддержка .NET MAUI для Windows и WebView2 Runtime. Для запуска сервера достаточно .NET 10 SDK.
 
 ### 1. Соберите решение и запустите сервер
 
@@ -163,23 +163,6 @@ dotnet run --project Splendor.Server --no-launch-profile -- --dev-ephemeral-cert
 
 **Комната и выход.** Нажатие на никнейм показывает почту, на строку с числом карт и вельмож — коллекцию игрока. Подтверждения почты и таймера хода нет. Состояние хранится в памяти. Выход из лобби освобождает место. Отключение во время игры прерывает партию без победителя и возвращает остальных в лобби. При заполнении комнаты начнётся новая партия.
 
-## Тесты
-
-Из папки решения выполните команды для запуска набора xUnit и отдельной диагностики протокола. Они не требуют запущенного игрового сервера или открытых окон MAUI.
-
-```powershell
-dotnet test Splendor.Tests
-dotnet run --project Splendor.Client.Console
-```
-
-Для демонстрации полной сетевой партии без графического интерфейса можно запустить только два сценария с целями в 1 и 15 очков.
-
-```powershell
-dotnet test Splendor.Tests --filter "FullyQualifiedName~FourClientsPlayToTarget" --logger "console;verbosity=detailed"
-```
-
-[Сетевой тест](Splendor.Tests/NetworkMatchTests.cs) поднимает сервер на свободном порту, подключает четыре клиента через TLS, сверяет состояние стола после ходов и итоговые таблицы. Затем проверяет, что на том же сервере можно начать следующую партию.
-
 ## Структура проекта
 
 | Проект | За что отвечает |
@@ -188,8 +171,7 @@ dotnet test Splendor.Tests --filter "FullyQualifiedName~FourClientsPlayToTarget"
 | [Splendor.Protocol](docs/Protocol.md) | Формат сообщений, сериализация JSON, передача пакетов и TLS |
 | [Splendor.Server](Splendor.Server/Room/GameRoom.cs) | Подключения, лобби, обработка команд и состояние, доступное каждому игроку |
 | [Splendor.Client](Splendor.Client/README.md) | Интерфейс для Windows на .NET MAUI Blazor Hybrid, компоненты Razor и стили |
-| [Splendor.Client.Console](Splendor.Client.Console/Program.cs) | Автономная диагностика обмена сообщениями |
-| [Splendor.Tests](Splendor.Tests) | Проверки правил, настроек, компонентов, протокола и сетевой партии |
+| [Splendor.Client.Console](Splendor.Client.Console/Program.cs) | Автономная диагностика обмена сообщениями. Запуск командой `dotnet run --project Splendor.Client.Console` |
 
 [ServerOptions.cs](Splendor.Server/Configuration/ServerOptions.cs) разбирает аргументы и переменные окружения. [ServerCertificate.cs](Splendor.Server/Configuration/ServerCertificate.cs) выбирает режим сертификата, а [TlsCertificateHelper.cs](Splendor.Protocol/Security/TlsCertificateHelper.cs) создаёт, загружает и проверяет сертификаты.
 
