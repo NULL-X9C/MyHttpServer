@@ -179,6 +179,8 @@ dotnet run --project Splendor.Server --no-launch-profile -- --dev-ephemeral-cert
 
 [TurnResult.cs](Splendor.Server/Domain/TurnResult.cs) преобразует действия в события для каждого игрока. [SessionState.cs](Splendor.Client/Network/SessionState.cs) накапливает события до обновления стола. [TurnEvent.razor](Splendor.Client/Components/Game/TurnEvent.razor) показывает действия над столом. В [board.css](Splendor.Client/wwwroot/board.css) определены `take`, `deal`, `tally` и `reveal`. Стили элементов стола находятся в [board-pieces.css](Splendor.Client/wwwroot/board-pieces.css).
 
+Когда сервер присылает итоги партии, [Results.razor](Splendor.Client/Components/Results.razor) выделяет строку победителя. Над заголовком опускается [корона](Splendor.Client/Components/Game/VictoryCrown.razor), в стороны разлетаются самоцветы, а по строке победителя проходит золотой блик. Движение и длительность эффектов заданы в [results.css](Splendor.Client/wwwroot/results.css). Если в системе отключены анимации, итоговый экран сразу показывает корону и победителя.
+
 ### Как добавить карту для демонстрации
 
 Этот пример временно расширяет каталог до 91 карты. Для обычной партии менять код не нужно.
