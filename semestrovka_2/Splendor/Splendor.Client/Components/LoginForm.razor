@@ -1,0 +1,51 @@
+<div class="eyebrow">Сетевая партия</div>
+<h1>Вход в игру</h1>
+<EditForm Model="Settings" OnValidSubmit="OnConnect" novalidate>
+    <DataAnnotationsValidator/>
+    <fieldset disabled="@Busy">
+        <label>Никнейм
+            <InputText @bind-Value="Settings.Nickname" placeholder="Ваше имя в игре" autocomplete="nickname"/>
+            <ValidationMessage For="() => Settings.Nickname"/>
+        </label>
+        <label>Электронная почта
+            <InputText @bind-Value="Settings.Email" type="email" placeholder="name@example.com" autocomplete="email"/>
+            <ValidationMessage For="() => Settings.Email"/>
+        </label>
+        <div class="server">
+            <label>Адрес сервера
+                <InputText @bind-Value="Settings.Host" spellcheck="false"/>
+                <ValidationMessage For="() => Settings.Host"/>
+            </label>
+            <label>Порт
+                <InputNumber @bind-Value="Settings.Port" min="1" max="65535"
+                             ParsingErrorMessage="Введите номер порта."/>
+                <ValidationMessage For="() => Settings.Port"/>
+            </label>
+        </div>
+        <label>Отпечаток сертификата <small>SHA-256</small>
+            <InputText @bind-Value="Settings.Fingerprint" class="pin" placeholder="Вставьте отпечаток сервера"
+                       spellcheck="false"/>
+            <ValidationMessage For="() => Settings.Fingerprint"/>
+        </label>
+    </fieldset>
+    @if (!string.IsNullOrWhiteSpace(Error))
+    {
+        <p role="alert">@Error</p>
+    }
+    @if (Busy)
+    {
+        <button type="button" class="secondary" @onclick="OnCancel">Подключение… Отменить</button>
+    }
+    else
+    {
+        <button class="primary" type="submit">Подключиться <span aria-hidden="true">→</span></button>
+    }
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired] public ConnectionSettings Settings { get; set; } = default!;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback OnConnect { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

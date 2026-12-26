@@ -1,0 +1,86 @@
+@using Splendor.Game
+<section class="player @(Active ? "active" : "")" aria-label="@Player.Nickname" aria-current="@(Active ? "true" : null)">
+    <div class="identity">
+        <span class="seal" aria-hidden="true">@System.Globalization.StringInfo.GetNextTextElement(Player.Nickname)</span>
+        <details>
+            <summary title="Показать или скрыть почту игрока">
+                <strong>@Player.Nickname</strong>
+                @if (Mine)
+                {
+                    <small>Вы</small>
+                }
+                <svg class="chevron icon" aria-hidden="true"><use href="#down" /></svg>
+            </summary>
+            <div class="mail">@Player.Email</div>
+        </details>
+        <b class="score" title="Очки престижа" aria-label="Престиж @Player.Points">
+            <svg class="icon" aria-hidden="true"><use href="#crown" /></svg>
+            @Player.Points
+        </b>
+    </div>
+    @if (!Player.IsConnected)
+    {
+        <small>Вне сети</small>
+    }
+    <div class="line">Жетоны <GemRow Counts="Player.Gems" ShowZeros /></div>
+    <div class="line bonuses">Бонусы <GemRow Counts="Player.Bonuses" ShowZeros /></div>
+    <details class="collection">
+        <summary>
+            <svg class="icon" aria-hidden="true"><use href="#cards" /></svg>
+            Карт @Player.PurchasedCardCount
+            <svg class="icon" aria-hidden="true"><use href="#crest-6" /></svg>
+            Вельмож @Player.NobleIds.Count
+            <svg class="chevron icon" aria-hidden="true"><use href="#down" /></svg>
+        </summary>
+        @if (Player is { PurchasedCardCount: 0, NobleIds.Count: 0 })
+        {
+            <small>Коллекция пока пуста</small>
+        }
+        @foreach (int id in Player.NobleIds)
+        {
+            var noble = GameCatalog.GetNoble(id);
+            var portrait = TableArt.Current.Portrait(noble);
+            <div class="visit">
+                @if (portrait.Image is not null)
+                {
+                    <img src="@portrait.Image" alt="" loading="lazy" />
+                }
+                @portrait.Name
+                <b title="Престиж">+@noble.Points</b>
+            </div>
+        }
+        <div class="reserve">
+            @foreach (int cardId in Player.PurchasedCardIds)
+            {
+                <MarketCard CardId="cardId" Disabled="true" />
+            }
+        </div>
+    </details>
+    @if (Player.ReservedCards.Count > 0)
+    {
+        <small class="reserve-title">Резерв @Player.ReservedCards.Count из @GameCatalog.MaxReservedCards</small>
+        <div class="reserve">
+            @foreach (var card in Player.ReservedCards)
+            {
+                if (card.CardId is null)
+                {
+                    <CardBack Tier="card.Tier" />
+                }
+                else
+                {
+                    <MarketCard @key="card.CardId" CardId="card.CardId" Disabled="@(!Mine || Disabled)" Buyer="@(Mine ? Player : null)"
+                                Selected="@(card.CardId == Selected)" OnSelect="OnSelect" />
+                }
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public PlayerStateDto Player { get; set; } = default!;
+    [Parameter] public bool Active { get; set; }
+    [Parameter] public bool Mine { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public int? Selected { get; set; }
+    [Parameter] public EventCallback<int> OnSelect { get; set; }
+}

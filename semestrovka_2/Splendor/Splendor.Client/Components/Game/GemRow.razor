@@ -1,0 +1,15 @@
+@using Splendor.Game
+<span class="gems">
+    @for (int i = 0; i < Counts.Length; i++)
+    {
+        if (Counts[i] > 0 || ShowZeros)
+        {
+            <Gem @key="(i, Counts[i])" Color="(GemColor)i" Count="Counts[i]" />
+        }
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public int[] Counts { get; set; } = [];
+    [Parameter] public bool ShowZeros { get; set; }
+}

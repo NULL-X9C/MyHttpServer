@@ -1,0 +1,30 @@
+@using Splendor.Game
+@if (CardId is int id && GameCatalog.CardsById.TryGetValue(id, out var card))
+{
+    bool affordable = !Disabled && Buyer is not null && PaymentCalculator.Calculate(card, Buyer.Gems, Buyer.Bonuses) is not null;
+    <button class="market-card" data-tier="@card.Tier" style="background-image: url('@TableArt.Current.Illustration(card)')"
+            disabled="@Disabled" aria-pressed="@(Selected ? "true" : "false")" @onclick="() => OnSelect.InvokeAsync(id)"
+            title="@($"Уровень {card.Tier} · карта №{card.Id} · престиж {card.Points}{(affordable ? " · Можно купить" : "")}")">
+        <span class="prestige" title="Престиж">@card.Points</span>
+        <span class="bonus" title="Постоянный бонус"><Gem Color="card.BonusColor" /></span>
+        @if (affordable)
+        {
+            <span class="affordable" aria-label="Можно купить">
+                <svg class="icon" aria-hidden="true"><use href="#check" /></svg>
+            </span>
+        }
+        <GemRow Counts="card.Cost" />
+    </button>
+}
+else
+{
+    <div class="empty">@(CardId is null ? "Пусто" : $"Карта №{CardId}")</div>
+}
+
+@code {
+    [Parameter] public int? CardId { get; set; }
+    [Parameter] public bool Selected { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public PlayerStateDto? Buyer { get; set; }
+    [Parameter] public EventCallback<int> OnSelect { get; set; }
+}

@@ -1,0 +1,29 @@
+@using Splendor.Game
+@{
+    var portrait = TableArt.Current.Portrait(Noble);
+}
+<button class="noble" data-noble="@Noble.Id" disabled="@(!Available)" @onclick="OnChoose"
+        title="@(Available ? $"Выбрать вельможу «{portrait.Name}»" : portrait.Name)">
+    @if (portrait.Image is not null)
+    {
+        <img class="portrait" src="@portrait.Image" alt="" draggable="false" />
+    }
+    else
+    {
+        <span class="standard" aria-hidden="true">
+            <svg><use href="@($"#crest-{Noble.Id}")" /></svg>
+        </span>
+    }
+    <span class="reward" title="Престиж">
+        <svg class="icon" aria-hidden="true"><use href="#crown" /></svg>
+        +@Noble.Points
+    </span>
+    <GemRow Counts="Noble.RequiredBonuses" />
+    <span class="noble-name">@portrait.Name</span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public NobleDefinition Noble { get; set; } = default!;
+    [Parameter] public bool Available { get; set; }
+    [Parameter] public EventCallback OnChoose { get; set; }
+}

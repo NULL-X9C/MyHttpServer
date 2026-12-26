@@ -1,0 +1,23 @@
+<div class="scrim" @onclick="OnCancel">
+    <section class="table-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"
+             tabindex="-1" @ref="_dialog" @onclick:stopPropagation @onkeydown="HandleKey">
+        <h2 id="dialog-title" class="engraved">@Title</h2>
+        @ChildContent
+    </section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private ElementReference _dialog;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await _dialog.FocusAsync(preventScroll: true);
+    }
+
+    private Task HandleKey(KeyboardEventArgs e) => e.Key == "Escape" ? OnCancel.InvokeAsync() : Task.CompletedTask;
+}

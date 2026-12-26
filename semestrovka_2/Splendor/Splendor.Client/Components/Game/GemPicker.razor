@@ -1,0 +1,94 @@
+@using Splendor.Game
+<section class="bank" aria-label="@(Discard ? "Сброс жетонов" : "Банк жетонов")">
+    <h2 class="engraved">@(Discard ? "Рука" : "Банк")</h2>
+    <div class="supply">
+        @foreach (GemColor color in Enum.GetValues<GemColor>())
+        {
+            int count = Counts[(int)color];
+            int chosen = _chosen.Count(c => c == color);
+            bool canAdd = CanAdd(color, chosen);
+            <div class="pile">
+                <button disabled="@(Disabled || (chosen == 0 && !canAdd))" @onclick="() => Toggle(color)"
+                        aria-pressed="@(chosen > 0 ? "true" : "false")"
+                        title="@(chosen > 0 ? "Снять выбор этого цвета" : color == GemColor.Gold && !Discard ? "Золото выдаётся при бронировании" : null)">
+                    <Gem Color="color" Count="count" Chip />
+                    @if (chosen > 0)
+                    {
+                        <small>×@chosen</small>
+                    }
+                </button>
+                @if (chosen > 0 && canAdd)
+                {
+                    <button class="extra" disabled="@Disabled" @onclick="() => Add(color)"
+                            title="Добавить ещё один жетон" aria-label="@($"Добавить ещё один жетон «{Gem.ColorName(color)}»")">+</button>
+                }
+            </div>
+        }
+    </div>
+    <div class="pickup" aria-live="polite">
+        @if (_chosen.Count > 0)
+        {
+            @if (!Valid)
+            {
+                <small>Выбрано @_chosen.Count из @(Discard ? Excess : Required)</small>
+            }
+            <button class="primary" disabled="@(Disabled || !Valid)" @onclick="SubmitAsync">@(Discard ? "Вернуть" : "Взять") @_chosen.Count</button>
+        }
+        else
+        {
+            <small>@Hint</small>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public int[] Counts { get; set; } = [];
+    [Parameter] public bool Discard { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<GemColor[]> OnConfirm { get; set; }
+
+    private readonly List<GemColor> _chosen = [];
+    private int Excess => Counts.Sum() - GameCatalog.MaxGemsInHand;
+    private int Required => GemSelection.DistinctRequired(Counts);
+    private bool Valid => Discard ? _chosen.Count == Excess : GemSelection.CanTake(Counts, _chosen);
+    private string Hint => Discard ? $"Верните {Excess} из {Counts.Sum()}" : Required switch
+    {
+        0 => "Цветных жетонов нет",
+        1 => "Доступен один цвет",
+        _ => $"{Required} разных или 2 из стопки от 4"
+    };
+
+    private void Toggle(GemColor color)
+    {
+        if (_chosen.RemoveAll(c => c == color) == 0)
+            Add(color);
+    }
+
+    private void Add(GemColor color)
+    {
+        if (!Disabled && CanAdd(color, _chosen.Count(c => c == color)))
+            _chosen.Add(color);
+    }
+
+    private bool CanAdd(GemColor color, int chosen)
+    {
+        if (chosen >= Counts[(int)color])
+            return false;
+        if (Discard)
+            return _chosen.Count < Excess;
+        if (color == GemColor.Gold)
+            return false;
+        if (chosen > 0)
+            return _chosen.Count == 1 && Counts[(int)color] >= 4;
+        return _chosen.Count < Required && _chosen.Distinct().Count() == _chosen.Count;
+    }
+
+    private Task SubmitAsync()
+    {
+        if (!Valid || Disabled)
+            return Task.CompletedTask;
+        var selection = _chosen.ToArray();
+        _chosen.Clear();
+        return OnConfirm.InvokeAsync(selection);
+    }
+}

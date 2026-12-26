@@ -1,0 +1,38 @@
+@using Splendor.Game
+@if (Events.Count > 0)
+{
+    <div class="turn-event" @key="Events" role="status">
+        <strong>@Players.FirstOrDefault(p => p.PlayerId == Events[0].PlayerId)?.Nickname</strong>
+        @foreach (var action in Events)
+        {
+            @switch (action.Type)
+            {
+                case AnimationType.GemsTaken:
+                case AnimationType.GemsDiscarded:
+                    <span>@(action.Type == AnimationType.GemsTaken ? "берёт жетоны" : "возвращает жетоны")</span>
+                    break;
+                case AnimationType.CardBought:
+                case AnimationType.CardReserved:
+                    <svg class="mini-card icon" aria-hidden="true"><use href="#cards" /></svg>
+                    <span>@(action.Type == AnimationType.CardBought ? "покупает" :
+                        action.SlotIndex is null ? "бронирует вслепую" : "бронирует") карту ур. @action.Tier</span>
+                    break;
+                case AnimationType.NobleVisited:
+                    if (action.NobleId is int id && GameCatalog.NoblesById.TryGetValue(id, out var noble))
+                    {
+                        <span class="visit">Визит — @TableArt.Current.Portrait(noble).Name (+@noble.Points)</span>
+                    }
+                    break;
+            }
+            @foreach (var gem in action.Gems ?? [])
+            {
+                <Gem Color="gem" />
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<AnimationEventDto> Events { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<PlayerStateDto> Players { get; set; } = [];
+}

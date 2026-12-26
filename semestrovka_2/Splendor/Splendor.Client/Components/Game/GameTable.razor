@@ -1,0 +1,180 @@
+@using Splendor.Game
+<article class="table">
+    <TableSymbols />
+    <header class="table-header" inert="@DialogOpen">
+        <div class="round">
+            <div class="wordmark">
+                <svg viewBox="0 0 100 68" aria-hidden="true">
+                    <path d="M17 5H83L98 26 50 64 2 26Z M2 26H98 M17 5L30 26 50 64 70 26 83 5 M30 26L50 5 70 26"/>
+                </svg>
+                Splendor
+            </div>
+            <span>Ход <b>@Board.TurnNumber</b></span>
+            @if (Board.IsFinalRound)
+            {
+                <strong>Последний раунд</strong>
+            }
+        </div>
+        <div class="turn">
+            <h1 aria-live="polite">@Heading</h1>
+            <TurnEvent Events="Session.State.LastEvents" Players="Board.Players" />
+        </div>
+        <div class="goal">
+            <span title="Очки престижа для победы">
+                <svg class="icon" aria-hidden="true"><use href="#crown" /></svg>
+                Цель <b>@Board.TargetPoints</b>
+            </span>
+            <button class="rules-button" title="Правила игры" aria-label="Правила игры" aria-haspopup="dialog"
+                    @ref="_rulesButton" @onclick="() => _showRules = true">?</button>
+            <button class="leave" @onclick="() => _confirmLeave = true" title="Выйти из партии" aria-label="Выйти из партии">
+                <svg class="icon" aria-hidden="true"><use href="#exit" /></svg>
+                <span>Выйти</span>
+            </button>
+        </div>
+    </header>
+    <div class="table-grid" inert="@DialogOpen">
+        <GemPicker @key="Board" Counts="@(Discard ? Me!.Gems : Board.BankGems)" Discard="Discard"
+                   Disabled="@(!CanPlay && !Discard)" OnConfirm="SendGemsAsync" />
+        <div class="market">
+            <div class="nobles" aria-label="Вельможи" role="group">
+                @foreach (int id in Board.NobleIds.Union(Board.PendingNobleIds))
+                {
+                    if (GameCatalog.NoblesById.TryGetValue(id, out var noble))
+                    {
+                        bool available = CanChoose && Board.PendingNobleIds.Contains(id);
+                        <NobleTile Noble="noble" Available="available" OnChoose="() => SendAsync(new ChooseNobleDto(id))" />
+                    }
+                }
+            </div>
+            @foreach (var (tier, cards) in Rows())
+            {
+                int remaining = Board.DeckCounts[tier - 1];
+                <div class="tier tier-@tier">
+                    <button class="deck" disabled="@(!CanPlay || remaining == 0 || Me!.ReservedCards.Count >= GameCatalog.MaxReservedCards)"
+                            aria-pressed="@(_deckTier == tier ? "true" : "false")"
+                            title="Бронь из колоды уровня @tier. Осталось карт — @remaining" @onclick="() => SelectDeck(tier)">
+                        <CardBack Tier="tier" Count="remaining" />
+                    </button>
+                    @foreach (int? id in cards)
+                    {
+                        <MarketCard @key="id" CardId="id" Disabled="@(!CanPlay)" Selected="@(id == _cardId)" Buyer="Me"
+                                    OnSelect="card => SelectCard(card, false)" />
+                    }
+                </div>
+            }
+        </div>
+
+        <aside class="players">
+            <h2 class="engraved">Игроки</h2>
+            <div class="player-list" role="region" aria-label="Инвентарь игроков" tabindex="0">
+                @foreach (var player in Board.Players.OrderByDescending(p => p.PlayerId == Session.State.PlayerId))
+                {
+                    <PlayerPanel @key="player.PlayerId" Player="player" Active="@(player.PlayerId == Board.CurrentPlayerId)"
+                                 Mine="@(player.PlayerId == Session.State.PlayerId)" Disabled="@(!CanPlay)"
+                                 Selected="_cardId" OnSelect="card => SelectCard(card, true)" />
+                }
+            </div>
+        </aside>
+    </div>
+    @if (Session.State.Error is { } error)
+    {
+        <p class="notice" role="alert">@error</p>
+    }
+    @if (_showRules)
+    {
+        <RulesDialog TargetPoints="Board.TargetPoints" OnClose="CloseRules" />
+    }
+    else if (_confirmLeave)
+    {
+        <TableDialog Title="Выйти из партии?" OnCancel="() => _confirmLeave = false">
+            <p>При выходе партия прервётся для всех игроков.</p>
+            <div class="actions">
+                <button class="primary" @onclick="() => _confirmLeave = false">Остаться</button>
+                <button @onclick="OnLeave">Выйти</button>
+            </div>
+        </TableDialog>
+    }
+    else if (CanPlay && (_cardId.HasValue || _deckTier.HasValue))
+    {
+        <CardChoice @key="(_cardId, _deckTier)" Player="Me!" CardId="_cardId" DeckTier="_deckTier"
+                    Reserved="_reserved" HasGold="@(Board.BankGems[(int)GemColor.Gold] > 0)"
+                    OnBuy="SendAsync" OnReserve="SendAsync" OnCancel="ClearSelection" />
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public ClientSession Session { get; set; } = default!;
+    [Parameter] public CancellationToken Token { get; set; }
+    [Parameter] public EventCallback OnLeave { get; set; }
+
+    private GameStateSyncDto Board => Session.State.Board!;
+    private GameStateSyncDto? _previous;
+    private PlayerStateDto? Me => Board.Players.FirstOrDefault(p => p.PlayerId == Session.State.PlayerId);
+    private bool MyTurn => !Session.Sending && Board.CurrentPlayerId == Session.State.PlayerId && Me is not null;
+    private bool CanPlay => MyTurn && Board.Phase == TurnPhase.PlayerTurn;
+    private bool CanChoose => MyTurn && Board.Phase == TurnPhase.ChooseNoble;
+    private bool Discard => MyTurn && Board.Phase == TurnPhase.DiscardGems;
+    private int? _cardId;
+    private int? _deckTier;
+    private bool _reserved;
+    private bool _confirmLeave;
+    private bool _showRules;
+    private ElementReference _rulesButton;
+    private bool _returnFocusToRules;
+    private bool DialogOpen => _showRules || _confirmLeave || (CanPlay && (_cardId.HasValue || _deckTier.HasValue));
+
+    private void CloseRules()
+    {
+        _showRules = false;
+        _returnFocusToRules = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_returnFocusToRules)
+        {
+            _returnFocusToRules = false;
+            await _rulesButton.FocusAsync(preventScroll: true);
+        }
+    }
+
+    private string Heading => Board.Phase switch
+    {
+        TurnPhase.GameOver => "Ожидаем итоги партии",
+        _ when Session.Sending => "Отправляем ход…",
+        _ when !MyTurn => $"Ходит {Board.Players.FirstOrDefault(p => p.PlayerId == Board.CurrentPlayerId)?.Nickname}",
+        TurnPhase.ChooseNoble => "Выберите вельможу",
+        TurnPhase.DiscardGems => "Сбросьте лишние жетоны",
+        _ => "Ваш ход"
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_previous, Board))
+        {
+            _previous = Board;
+            ClearSelection();
+        }
+    }
+
+    private IEnumerable<(int Tier, int?[] Cards)> Rows()
+    {
+        yield return (3, Board.Tier3Board);
+        yield return (2, Board.Tier2Board);
+        yield return (1, Board.Tier1Board);
+    }
+
+    private void SelectDeck(int tier) => (_deckTier, _cardId, _reserved) = (tier, null, false);
+    private void SelectCard(int id, bool reserved) => (_deckTier, _cardId, _reserved) = (null, id, reserved);
+    private void ClearSelection() => (_deckTier, _cardId, _reserved) = (null, null, false);
+
+    private Task SendGemsAsync(GemColor[] gems) => Discard
+        ? SendAsync(new DiscardGemsDto(gems))
+        : SendAsync(new TakeGemsDto(gems));
+
+    private Task SendAsync<T>(T action) where T : IProtocolPacket
+    {
+        ClearSelection();
+        return Session.SendAsync(action, Token);
+    }
+}

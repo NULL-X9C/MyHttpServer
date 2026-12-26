@@ -1,0 +1,30 @@
+@using Splendor.Game
+<span class="gem @Color" data-count="@Count" title="@Name" role="img" aria-label="@Name @Count">
+    @if (Count is null || Chip)
+    {
+        <svg class="stone" aria-hidden="true"><use href="@($"#stone-{Color}")" /></svg>
+    }
+    @if (Count is not null)
+    {
+        <span>@Count</span>
+    }
+</span>
+
+@code {
+    [Parameter] public GemColor Color { get; set; }
+    [Parameter] public int? Count { get; set; }
+    [Parameter] public bool Chip { get; set; }
+
+    private string Name => ColorName(Color);
+
+    internal static string ColorName(GemColor color) => color switch
+    {
+        GemColor.White => "Бриллиант",
+        GemColor.Blue => "Сапфир",
+        GemColor.Green => "Изумруд",
+        GemColor.Red => "Рубин",
+        GemColor.Black => "Оникс",
+        GemColor.Gold => "Золото",
+        _ => "Неизвестный жетон"
+    };
+}

@@ -1,0 +1,53 @@
+@using Splendor.Game
+<TableDialog Title="Правила игры" OnCancel="OnClose">
+    <div class="rules" role="region" aria-label="Как играть" tabindex="0">
+        <h3>За ход выберите одно действие</h3>
+        <ul>
+            <li>
+                <span class="rule-symbols" aria-hidden="true">
+                    <Gem Color="GemColor.Blue" /><Gem Color="GemColor.Red" /><Gem Color="GemColor.Green" />
+                </span>
+                <p><strong>Взять разные жетоны.</strong> Выберите три цвета. Если осталось меньше трёх,
+                    возьмите по жетону каждого доступного цвета. Золото брать нельзя.</p>
+            </li>
+            <li>
+                <span class="rule-symbols" aria-hidden="true">
+                    <Gem Color="GemColor.Red" /><Gem Color="GemColor.Red" />
+                </span>
+                <p><strong>Взять два одинаковых.</strong> Если в стопке хотя бы 4 жетона, нажмите на камень, затем на «+».
+                    Повторный клик по камню снимает выбор цвета.</p>
+            </li>
+            <li>
+                <span class="rule-symbols" aria-hidden="true">
+                    <svg class="icon"><use href="#cards" /></svg><Gem Color="GemColor.Gold" />
+                </span>
+                <p><strong>Забронировать карту</strong> со стола или вслепую из колоды.
+                    Вы получите золотой жетон, если он есть в банке. В резерве можно держать до @GameCatalog.MaxReservedCards карт.</p>
+            </li>
+            <li>
+                <span class="rule-symbols" aria-hidden="true">
+                    <svg class="icon"><use href="#check" /></svg>
+                </span>
+                <p><strong>Купить карту</strong> со стола или из резерва. Цена указана внизу, очки престижа — слева сверху.
+                    Даже при 0 очков камень справа даёт постоянную скидку в один жетон своего цвета.
+                    Золото заменяет любой цвет.</p>
+            </li>
+        </ul>
+        <h3>В конце хода</h3>
+        <p><strong>Лимит — @GameCatalog.MaxGemsInHand жетонов</strong> вместе с золотом. Верните любые лишние, даже только что взятые.
+            После взятия жетонов или брони купить карту можно со следующего хода.</p>
+        <p><strong>Вельможа</strong> приносит 3 очка за указанные на нём бонусы карт. Бонусы сохраняются.
+            Если подходят несколько вельмож, выберите одного.</p>
+        <h3>Как победить <span class="rules-target"><svg class="icon" aria-hidden="true"><use href="#crown" /></svg> Цель @TargetPoints</span></h3>
+        <p>Когда кто-то достигает цели, доиграйте раунд. Побеждает игрок с наибольшим числом очков престижа.
+            При равенстве очков выигрывает тот, кто купил меньше карт. Если и карт поровну, побеждает тот, кто ходил раньше в раунде.</p>
+    </div>
+    <div class="actions">
+        <button class="primary" @onclick="OnClose">Вернуться к игре</button>
+    </div>
+</TableDialog>
+
+@code {
+    [Parameter, EditorRequired] public int TargetPoints { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+}
